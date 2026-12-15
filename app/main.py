@@ -1,0 +1,419 @@
+"""人情帐 Web 服务入口。"""
+from __future__ import annotations
+
+import os
+import json
+import tempfile
+from pathlib import Path
+
+from fastapi import FastAPI, File, Form, Request, UploadFile
+from fastapi.responses import JSONResponse, FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
+
+from .db import (init_db, verify_login, create_session, user_by_token,
+                 delete_session, change_password, backup_db)
+from .importer import parse_file, Preview, ParsedGift
+from .repository import (commit_import, already_imported, stats_overview, person_summary,
+                         person_detail, event_list, event_detail, year_stats,
+                         search_households, ensure_household, merge_households, delete_household,
+                         create_own_event, add_gift,
+                         update_gift, delete_gift, update_event, delete_event, mark_own_events)
+from .exporter import build_workbook, export_stat
+from fastapi.responses import StreamingResponse
+from urllib.parse import quote
+
+BASE_DIR = Path(__file__).resolve().parent
+STATIC_DIR = BASE_DIR / "static"
+
+app = FastAPI(title="人情帐")
+init_db()
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+# 预览缓存：上传后可先预览，确认入库时用同一份解析结果（避免二次上传）
+_preview_cache: dict[str, Preview] = {}
+
+
+def _current_user(request: Request) -> dict | None:
+    return user_by_token(request.cookies.get("rq_token"))
+
+
+def _require_user(request: Request) -> dict | None:
+    return _current_user(request)
+
+
+@app.get("/", response_class=HTMLResponse)
+def index():
+    return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/manifest.json")
+def manifest():
+    return FileResponse(STATIC_DIR / "manifest.json", media_type="application/json")
+
+
+@app.get("/sw.js")
+def service_worker():
+    return FileResponse(STATIC_DIR / "sw.js", media_type="application/javascript")
+
+
+# ---------- 登录 ----------
+
+@app.post("/api/login")
+async def login(request: Request):
+    data = await request.json()
+    user = verify_login(str(data.get("username", "")), str(data.get("password", "")))
+    if not user:
+        return JSONResponse({"ok": False, "msg": "账号或密码错误"}, status_code=401)
+    token = create_session(user["id"])
+    resp = JSONResponse({"ok": True, "user": user})
+    resp.set_cookie("rq_token", token, httponly=True, samesite="lax", max_age=60 * 60 * 24 * 30)
+    return resp
+
+
+@app.post("/api/logout")
+def logout(request: Request):
+    delete_session(request.cookies.get("rq_token"))
+    resp = JSONResponse({"ok": True})
+    resp.delete_cookie("rq_token")
+    return resp
+
+
+@app.get("/api/me")
+def me(request: Request):
+    user = _current_user(request)
+    return {"user": user}
+
+
+@app.post("/api/change-password")
+async def change_pw(request: Request):
+    user = _require_user(request)
+    if not user:
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    data = await request.json()
+    ok = change_password(user["id"], str(data.get("old", "")), str(data.get("new", "")))
+    return {"ok": ok, "msg": "密码已修改" if ok else "原密码不正确"}
+
+
+# ---------- 导入预览与入库 ----------
+
+@app.post("/api/import/preview")
+async def import_preview(request: Request, file: UploadFile = File(...)):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    suffix = Path(file.filename or "").suffix.lower()
+    if suffix not in (".xls", ".xlsx"):
+        return JSONResponse({"ok": False, "msg": "请上传 .xls 或 .xlsx 文件"}, status_code=400)
+    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+        content = await file.read()
+        tmp.write(content)
+        tmp_path = tmp.name
+    try:
+        preview = parse_file(tmp_path)
+    except Exception as exc:
+        return JSONResponse({"ok": False, "msg": f"解析失败：{exc}"}, status_code=400)
+    finally:
+        Path(tmp_path).unlink(missing_ok=True)
+
+    import uuid
+    token = uuid.uuid4().hex
+    _preview_cache[token] = preview
+
+    gifts = [{
+        "direction": g.direction, "name": g.name, "amount": g.amount, "tea": g.tea,
+        "date": g.gift_date, "event": g.event_title, "note": g.note,
+        "sheet": g.sheet, "row": g.excel_row,
+    } for g in preview.gifts]
+
+    return {
+        "ok": True, "token": token,
+        "sheet_stats": preview.sheet_stats,
+        "total_gifts": preview.total_gifts,
+        "total_out": preview.total_out,
+        "total_in": preview.total_in,
+        "warnings": preview.warnings,
+        "similar_names": preview.similar_names,
+        "gifts": gifts,
+        "already_imported": already_imported(),
+    }
+
+
+@app.post("/api/import/commit")
+async def import_commit(request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    data = await request.json()
+    token = str(data.get("token", ""))
+    preview = _preview_cache.get(token)
+    if not preview:
+        return JSONResponse({"ok": False, "msg": "预览已失效，请重新上传预览"}, status_code=400)
+    if already_imported():
+        return JSONResponse({"ok": False, "msg": "历史数据已导入过，为避免重复未再次入库"}, status_code=400)
+
+    merge_map = data.get("merge_map") or {}
+    user = _current_user(request)
+    result = commit_import(preview.gifts, merge_map,
+                           user["id"] if user else None, do_backup=True)
+    _preview_cache.pop(token, None)
+    return {"ok": True, **result}
+
+
+# ---------- 概览与查询 ----------
+
+@app.get("/api/overview")
+def overview(request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    return stats_overview()
+
+
+@app.get("/api/persons")
+def persons(request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    return person_summary()
+
+
+@app.post("/api/backup")
+def do_backup(request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    return {"ok": True, "path": backup_db()}
+
+
+# ---------- 功能③：查询与统计 ----------
+
+@app.get("/api/person/{hid}")
+def get_person(hid: int, request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    d = person_detail(hid)
+    return d if d else JSONResponse({"ok": False, "msg": "未找到该户"}, status_code=404)
+
+
+@app.get("/api/events")
+def get_events(request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    return event_list()
+
+
+@app.get("/api/event/{eid}")
+def get_event(eid: int, request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    d = event_detail(eid)
+    return d if d else JSONResponse({"ok": False, "msg": "未找到该事件"}, status_code=404)
+
+
+@app.get("/api/year-stats")
+def get_year_stats(request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    return year_stats()
+
+
+# ---------- 功能④：日常随手记 ----------
+
+def _uid(request: Request) -> int | None:
+    u = _current_user(request)
+    return u["id"] if u else None
+
+
+@app.get("/api/households/search")
+def household_search(request: Request, q: str = ""):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    return search_households(q)
+
+
+@app.post("/api/households")
+async def household_create(request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    data = await request.json()
+    name = str(data.get("name", "")).strip()
+    if not name:
+        return JSONResponse({"ok": False, "msg": "姓名不能为空"}, status_code=400)
+    hid = ensure_household(name, str(data.get("note") or "") or None)
+    return {"ok": True, "hid": hid, "name": name}
+
+
+@app.post("/api/households/merge")
+async def household_merge(request: Request):
+    """合并亲友户：把源户的所有往来记录转移到目标户，并删除源户。合并前自动备份。"""
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    data = await request.json()
+    try:
+        from_hid = int(data.get("from_hid"))
+        to_hid = int(data.get("to_hid"))
+    except (ValueError, TypeError):
+        return JSONResponse({"ok": False, "msg": "参数错误"}, status_code=400)
+    try:
+        backup_db()  # 合并是不可逆操作，先备份
+        result = merge_households(from_hid, to_hid)
+    except ValueError as exc:
+        return JSONResponse({"ok": False, "msg": str(exc)}, status_code=400)
+    return {"ok": True, **result}
+
+
+@app.delete("/api/households/{hid}")
+def household_remove(hid: int, request: Request):
+    """删除亲友户及其名下所有礼金记录。删除前自动备份。"""
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    backup_db()  # 删除是不可逆操作，先备份
+    result = delete_household(hid)
+    return {"ok": True, **result} if result else JSONResponse({"ok": False, "msg": "户不存在"}, status_code=404)
+
+
+@app.post("/api/own-event")
+async def own_event_create(request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    data = await request.json()
+    try:
+        eid = create_own_event(
+            str(data.get("title", "")), str(data.get("event_type") or ""),
+            str(data.get("event_date") or "") or None,
+            str(data.get("note") or "") or None, _uid(request))
+    except ValueError as exc:
+        return JSONResponse({"ok": False, "msg": str(exc)}, status_code=400)
+    return {"ok": True, "eid": eid}
+
+
+@app.post("/api/gifts")
+async def gift_create(request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    data = await request.json()
+    name = str(data.get("name", "")).strip()
+    if not name:
+        return JSONResponse({"ok": False, "msg": "姓名不能为空"}, status_code=400)
+    hid = data.get("hid")
+    try:
+        hid = int(hid) if hid else ensure_household(name)
+        gid = add_gift(
+            hid, str(data.get("direction", "")),
+            int(data.get("amount") or 0), int(data.get("tea") or 0),
+            str(data.get("gift_date") or "") or None,
+            int(data["event_id"]) if data.get("event_id") else None,
+            str(data.get("note") or "") or None, _uid(request))
+    except (ValueError, TypeError) as exc:
+        return JSONResponse({"ok": False, "msg": str(exc)}, status_code=400)
+    return {"ok": True, "gid": gid, "hid": hid}
+
+
+@app.get("/api/gift/{gid}")
+def gift_get(gid: int, request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    from .db import get_conn as _gc
+    with _gc() as conn:
+        r = conn.execute(
+            "SELECT g.id,g.household_id,g.event_id,g.direction,g.amount,g.tea_amount,g.gift_date,g.note, "
+            "h.name AS pname, e.title AS event_title "
+            "FROM gifts g LEFT JOIN households h ON h.id=g.household_id "
+            "LEFT JOIN events e ON e.id=g.event_id WHERE g.id=?", (gid,)
+        ).fetchone()
+        if not r:
+            return JSONResponse({"ok": False, "msg": "记录不存在"}, status_code=404)
+        return {"ok": True, "gift": {
+            "id": r["id"], "hid": r["household_id"], "event_id": r["event_id"],
+            "name": r["pname"], "direction": r["direction"],
+            "amount": r["amount"], "tea": r["tea_amount"],
+            "date": r["gift_date"], "note": r["note"], "event": r["event_title"],
+        }}
+
+
+@app.put("/api/gifts/{gid}")
+async def gift_update(gid: int, request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    data = await request.json()
+    try:
+        ok = update_gift(
+            gid, str(data.get("direction", "")),
+            int(data.get("amount") or 0), int(data.get("tea") or 0),
+            str(data.get("gift_date") or "") or None,
+            str(data.get("note") or "") or None,
+            int(data["event_id"]) if data.get("event_id") else None)
+    except (ValueError, TypeError) as exc:
+        return JSONResponse({"ok": False, "msg": str(exc)}, status_code=400)
+    return {"ok": ok} if ok else JSONResponse({"ok": False, "msg": "记录不存在"}, status_code=404)
+
+
+@app.delete("/api/gifts/{gid}")
+def gift_remove(gid: int, request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    return {"ok": delete_gift(gid)}
+
+
+@app.put("/api/events/{eid}")
+async def event_update(eid: int, request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    data = await request.json()
+    try:
+        ok = update_event(
+            eid, str(data.get("title", "")), str(data.get("event_type") or ""),
+            str(data.get("event_date") or "") or None,
+            str(data.get("note") or "") or None)
+    except ValueError as exc:
+        return JSONResponse({"ok": False, "msg": str(exc)}, status_code=400)
+    return {"ok": ok} if ok else JSONResponse({"ok": False, "msg": "事件不存在"}, status_code=404)
+
+
+@app.delete("/api/events/{eid}")
+def event_remove(eid: int, request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    return {"ok": delete_event(eid)}
+
+
+@app.post("/api/mark-own-events")
+def mark_own(request: Request):
+    """一次性把导入的三件自家大事标记为『我家办的』（幂等）。"""
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    return {"ok": True, "updated": mark_own_events()}
+
+
+# ---------- Excel 导出 ----------
+
+def _export_filters(request: Request) -> dict:
+    qp = request.query_params
+    return {
+        "name": qp.get("name", ""), "event": qp.get("event", ""),
+        "direction": qp.get("direction", ""),
+        "date_from": qp.get("date_from", ""), "date_to": qp.get("date_to", ""),
+        "event_type": qp.get("event_type", ""), "own": qp.get("own", ""),
+        "amount_min": qp.get("amount_min", ""), "amount_max": qp.get("amount_max", ""),
+        "source": qp.get("source", ""),
+    }
+
+
+@app.get("/api/export/stat")
+def export_stat_api(request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    return export_stat(_export_filters(request))
+
+
+@app.get("/api/export")
+def export_excel(request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    filters = _export_filters(request)
+    bio, stat = build_workbook(filters)
+    from datetime import datetime
+    fname = "人情帐_" + datetime.now().strftime("%Y%m%d") + ".xlsx"
+    return StreamingResponse(
+        bio,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={
+            "Content-Disposition": f"attachment; filename*=UTF-8''{quote(fname)}",
+            "X-Export-Stat": quote(json.dumps(stat, ensure_ascii=False)),
+        },
+    )
