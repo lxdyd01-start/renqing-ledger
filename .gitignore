@@ -1,0 +1,22 @@
+# ===== 隐私数据：真实账本与备份，绝不入库 =====
+data/
+backups/
+*.db
+*.db-shm
+*.db-wal
+
+# ===== Python 虚拟环境 =====
+.venv/
+venv/
+ENV/
+
+# ===== Python 缓存与编译产物 =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# ===== 运行时与系统文件 =====
+*.log
+.DS_Store
+Thumbs.db
