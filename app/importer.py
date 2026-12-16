@@ -333,19 +333,85 @@ def parse_sheet_jiexifu(sheet, datemode: int, warns: list[str]) -> list[ParsedGi
     return out
 
 
+class _XlsxSheet:
+    """把 openpyxl 工作表适配成 xlrd 的取数接口（nrows/ncols/cell_value）。"""
+    def __init__(self, ws):
+        self.name = ws.title
+        self.nrows = ws.max_row or 0
+        self.ncols = ws.max_column or 0
+        self._ws = ws
+
+    def cell_value(self, r: int, c: int):
+        if r >= self.nrows or c >= self.ncols:
+            return ""
+        return self._ws.cell(row=r + 1, column=c + 1).value
+
+
+def parse_export_detail(sheet, datemode: int, warns: list[str]) -> list[ParsedGift]:
+    """解析本程序导出的「礼金明细」表，用于备份恢复。
+    列：日期/类型/事件/对方/方向/礼金/茶钱/合计/备注/来源。"""
+    out: list[ParsedGift] = []
+    for r in range(1, sheet.nrows):
+        def cell(c):
+            return sheet.cell_value(r, c) if c < sheet.ncols else ""
+        name = clean_name(cell(3))
+        if not name or is_total_row(name, cell(2)):
+            continue
+        raw_dir = str(cell(4) or "").strip()
+        if raw_dir == "送出":
+            direction = "out"
+        elif raw_dir == "收到":
+            direction = "in"
+        else:
+            warns.append(f"礼金明细 第{r+1}行 方向无法识别（{raw_dir}），已跳过")
+            continue
+        amount = to_int(cell(5), warns, f"礼金明细 第{r+1}行礼金")
+        tea = to_int(cell(6), warns, f"礼金明细 第{r+1}行茶钱")
+        if amount <= 0 and tea <= 0:
+            continue
+        iso, w = parse_date_cell(cell(0), datemode, None)
+        if w:
+            warns.append(f"礼金明细 第{r+1}行 {w}")
+        out.append(ParsedGift(
+            direction=direction, name=name, amount=amount, tea=tea,
+            gift_date=iso, event_title=str(cell(2) or "").strip() or None,
+            event_type=str(cell(1) or "").strip() or None,
+            note=str(cell(8) or "").strip(), sheet="礼金明细", excel_row=r + 1,
+        ))
+    return out
+
+
+# 导出文件里由明细派生的统计表，恢复时跳过，避免重复计算
+EXPORT_DERIVED_SHEETS = {"亲友名录", "事件列表", "往来汇总"}
+
+
 def parse_file(path: str | Path) -> Preview:
     path = Path(path)
     if not path.exists():
         raise FileNotFoundError(f"找不到文件：{path}")
-    book = xlrd.open_workbook(str(path))
-    datemode = book.datemode
+    suffix = path.suffix.lower()
+    if suffix == ".xlsx":
+        from openpyxl import load_workbook
+        wb = load_workbook(str(path), data_only=True)
+        book_sheets = [_XlsxSheet(ws) for ws in wb.worksheets]
+        datemode = 0
+    else:
+        book = xlrd.open_workbook(str(path))
+        book_sheets = book.sheets()
+        datemode = book.datemode
     warns: list[str] = []
     gifts: list[ParsedGift] = []
     sheet_stats: dict = {}
 
-    for sheet in book.sheets():
+    for sheet in book_sheets:
         name = sheet.name.strip()
-        if name == "吃酒":
+        if name == "礼金明细":
+            rows = parse_export_detail(sheet, datemode, warns)
+        elif name in EXPORT_DERIVED_SHEETS:
+            warns.append(f"{name} 为派生统计表，恢复时跳过（数据取自礼金明细）")
+            sheet_stats[name] = {"rows": 0, "skipped": "派生统计表"}
+            continue
+        elif name == "吃酒":
             rows = parse_sheet_out(sheet, datemode, warns)
         elif name == "人情（父亲做寿）":
             t, et, d = SHEET_EVENTS[name]
