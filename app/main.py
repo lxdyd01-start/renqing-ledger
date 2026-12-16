@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import json
+import sys
 import tempfile
 from pathlib import Path
 
@@ -11,9 +12,10 @@ from fastapi.responses import JSONResponse, FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 from .db import (init_db, verify_login, create_session, user_by_token,
-                 delete_session, change_password, backup_db)
+                 delete_session, change_password, backup_db, clear_all_data,
+                 cleanup_old_backups)
 from .importer import parse_file, Preview, ParsedGift
-from .repository import (commit_import, already_imported, stats_overview, person_summary,
+from .repository import (commit_import, existing_gift_count, stats_overview, person_summary,
                          person_detail, event_list, event_detail, year_stats,
                          search_households, ensure_household, merge_households, delete_household,
                          create_own_event, add_gift,
@@ -22,11 +24,18 @@ from .exporter import build_workbook, export_stat
 from fastapi.responses import StreamingResponse
 from urllib.parse import quote
 
-BASE_DIR = Path(__file__).resolve().parent
-STATIC_DIR = BASE_DIR / "static"
+def _static_dir() -> Path:
+    """打包后资源在临时目录 _MEIPASS 中；开发时用源码目录。"""
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        return Path(meipass) / "static"
+    return Path(__file__).resolve().parent / "static"
+
+STATIC_DIR = _static_dir()
 
 app = FastAPI(title="人情帐")
 init_db()
+cleanup_old_backups()  # 启动时清理超过 30 天的备份到回收站
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 # 预览缓存：上传后可先预览，确认入库时用同一份解析结果（避免二次上传）
@@ -94,6 +103,27 @@ async def change_pw(request: Request):
     return {"ok": ok, "msg": "密码已修改" if ok else "原密码不正确"}
 
 
+@app.post("/api/clear-all")
+def clear_all(request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    backup_path = backup_db()  # 不可逆操作，先备份
+    counts = clear_all_data()
+    return {"ok": True, "backup": backup_path, "counts": counts}
+
+
+@app.post("/api/shutdown")
+def shutdown(request: Request):
+    """仅 exe 打包环境可用：关闭程序。开发调试时调用不会真的退出。"""
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    if not getattr(sys, "frozen", False):
+        return {"ok": True, "msg": "开发模式未退出（仅 exe 中生效）"}
+    import threading, os
+    threading.Timer(0.8, lambda: os._exit(0)).start()
+    return {"ok": True, "msg": "程序即将退出"}
+
+
 # ---------- 导入预览与入库 ----------
 
 @app.post("/api/import/preview")
@@ -133,7 +163,7 @@ async def import_preview(request: Request, file: UploadFile = File(...)):
         "warnings": preview.warnings,
         "similar_names": preview.similar_names,
         "gifts": gifts,
-        "already_imported": already_imported(),
+        "existing_count": existing_gift_count(),
     }
 
 
@@ -146,15 +176,15 @@ async def import_commit(request: Request):
     preview = _preview_cache.get(token)
     if not preview:
         return JSONResponse({"ok": False, "msg": "预览已失效，请重新上传预览"}, status_code=400)
-    if already_imported():
-        return JSONResponse({"ok": False, "msg": "历史数据已导入过，为避免重复未再次入库"}, status_code=400)
+    # 库非空时允许追加导入（前端已二次确认），不覆盖原有数据。
+    existing = existing_gift_count()
 
     merge_map = data.get("merge_map") or {}
     user = _current_user(request)
     result = commit_import(preview.gifts, merge_map,
                            user["id"] if user else None, do_backup=True)
     _preview_cache.pop(token, None)
-    return {"ok": True, **result}
+    return {"ok": True, "existing_count": existing, **result}
 
 
 # ---------- 概览与查询 ----------
