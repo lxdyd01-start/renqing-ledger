@@ -18,13 +18,10 @@ def _resolve_name(name: str, merge_map: dict[str, str]) -> str:
     return cur
 
 
-def already_imported() -> bool:
-    """是否已经导入过历史数据（防止重复导入）。"""
+def existing_gift_count() -> int:
+    """库中现有礼金笔数（用于导入时提示会追加到现有数据后面）。"""
     with get_conn() as conn:
-        n = conn.execute(
-            "SELECT COUNT(*) AS n FROM gifts WHERE source LIKE 'xls:%'"
-        ).fetchone()["n"]
-        return n > 0
+        return conn.execute("SELECT COUNT(*) AS n FROM gifts").fetchone()["n"]
 
 
 def commit_import(gifts: list[ParsedGift], merge_map: dict[str, str] | None,
