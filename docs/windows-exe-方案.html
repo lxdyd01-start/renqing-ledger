@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>人情帐 · Windows exe 打包方案（待审核）</title>
+<style>
+  :root{--ink:#2C2C2A;--muted:#5F5E5A;--line:#D3D1C7;--bg:#FAFAF8;--card:#FFFFFF;
+    --blue:#185FA5;--bluebg:#E6F1FB;--green:#3B6D11;--greenbg:#EAF3DE;
+    --purple:#534AB7;--purplebg:#EEEDFE;--red:#A32D2D;--redbg:#FCEBEB;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+    font-size:14px;line-height:1.7}
+  .wrap{max-width:960px;margin:0 auto;padding:32px 24px 64px}
+  h1{font-size:24px;font-weight:600;margin:0 0 6px}
+  h2{font-size:18px;font-weight:600;margin:34px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  h3{font-size:15px;font-weight:600;margin:22px 0 8px}
+  p{margin:8px 0}
+  .meta{color:var(--muted);font-size:13px;margin-bottom:24px}
+  .badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:500}
+  .b-warn{background:var(--redbg);color:var(--red)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+  .decide{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .decide .k{font-size:12px;color:var(--muted)}
+  .decide .v{font-size:16px;font-weight:600;margin-top:4px}
+  .decide.a .v{color:var(--blue)} .decide.b .v{color:var(--green)} .decide.c .v{color:var(--purple)}
+  .note{background:var(--bluebg);border-left:3px solid var(--blue);border-radius:6px;padding:12px 16px;margin:14px 0}
+  .warn{background:var(--redbg);border-left:3px solid var(--red);border-radius:6px;padding:12px 16px;margin:14px 0}
+  .ok{background:var(--greenbg);border-left:3px solid var(--green);border-radius:6px;padding:12px 16px;margin:14px 0}
+  code{font-family:Consolas,"Courier New",monospace;background:#F1EFE8;padding:1px 5px;border-radius:4px;font-size:13px}
+  pre{background:#F5F4F0;border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow:auto;margin:10px 0}
+  pre code{background:none;padding:0;font-size:12.5px;line-height:1.55}
+  table{width:100%;border-collapse:collapse;margin:12px 0;background:var(--card)}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top;font-size:13px}
+  th{background:#F1EFE8;font-weight:600}
+  ol,ul{padding-left:22px;margin:8px 0}
+  li{margin:5px 0}
+  .step{font-weight:600;color:var(--blue)}
+  .tree{font-family:Consolas,monospace;font-size:13px;background:#F5F4F0;border-radius:8px;padding:14px 16px;white-space:pre}
+  .fig{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+  .figtitle{font-size:13px;color:var(--muted);margin-bottom:10px}
+  svg{width:100%;height:auto;display:block}
+  .chk{list-style:none;padding-left:0}
+  .chk li:before{content:"□";margin-right:8px;color:var(--muted)}
+  .foot{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  @media(max-width:680px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>人情帐 · Windows exe 打包方案</h1>
+<div class="meta">版本 v1 &nbsp;·&nbsp; 2026-12-16 &nbsp;·&nbsp; <span class="badge b-warn">待审核，尚未执行</span></div>
+
+<p>本方案用于把当前的人情帐程序打包成 Windows 上可双击运行的 exe，手机通过同一 WiFi 访问。以下内容供你审核，确认后才会开始改代码和打包。</p>
+
+<h2>一、已确定的三个选项</h2>
+<div class="grid">
+  <div class="decide a"><div class="k">编译途径</div><div class="v">A · GitHub 云编译</div><div class="k">我配置，你从网页下载</div></div>
+  <div class="decide b"><div class="k">exe 形态</div><div class="v">文件夹版 onedir</div><div class="k">程序与数据放同一文件夹</div></div>
+  <div class="decide c"><div class="k">控制台窗口</div><div class="v">隐藏</div><div class="k">双击后只开浏览器</div></div>
+</div>
+
+<h2>二、为什么不能直接打</h2>
+<div class="warn">
+<strong>关键限制：</strong>打包工具 PyInstaller 不支持交叉编译。当前开发环境是 Linux，无法直接生成 Windows exe，必须在 Windows 环境里编译。因此采用 GitHub 的 Windows 云主机来完成编译（途径 A），你无需在自己电脑上安装 Python。
+</div>
+<p>另外，现有代码里数据库和备份目录是相对代码文件定位的（<code>db.py</code> 第 13-16 行）。打包后这个位置会指向程序内部或临时目录，导致账本数据写错地方、甚至每次启动都丢。这一处必须在打包前改掉。</p>
+
+<h2>三、整体流程</h2>
+<div class="fig">
+<div class="figtitle">从当前源码到可双击的 exe</div>
+<svg viewBox="0 0 680 470" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>Windows exe 打包流程</title>
+<desc>依次经过改代码、生成配置、推送仓库、云端编译、下载成品、双击运行六个步骤。</desc>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g><rect x="140" y="30" width="400" height="48" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/><text x="340" y="48" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#2C2C2A">第 1 步 · 改代码 3 处</text><text x="340" y="65" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#5F5E5A">数据路径 / 界面资源 / 启动入口</text></g>
+<path d="M340 78 L340 98" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar)"/>
+<g><rect x="140" y="100" width="400" height="48" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/><text x="340" y="118" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#2C2C2A">第 2 步 · 生成打包配置</text><text x="340" y="135" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#5F5E5A">spec 文件 + 云编译工作流 + 退出按钮</text></g>
+<path d="M340 148 L340 168" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar)"/>
+<g><rect x="140" y="170" width="400" height="48" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/><text x="340" y="188" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#0C447C">第 3 步 · 推到 GitHub 仓库</text><text x="340" y="205" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#185FA5">需仓库写权限</text></g>
+<path d="M340 218 L340 238" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar)"/>
+<g><rect x="140" y="240" width="400" height="48" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/><text x="340" y="258" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#0C447C">第 4 步 · GitHub Actions 云编译</text><text x="340" y="275" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#185FA5">Windows 云主机运行 PyInstaller</text></g>
+<path d="M340 288 L340 308" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar)"/>
+<g><rect x="140" y="310" width="400" height="48" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/><text x="340" y="328" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#3C3489">第 5 步 · 网页下载成品</text><text x="340" y="345" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#534AB7">解压得到「人情帐」文件夹</text></g>
+<path d="M340 358 L340 378" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar)"/>
+<g><rect x="140" y="380" width="400" height="48" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/><text x="340" y="398" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#27500A">第 6 步 · 双击 exe 运行</text><text x="340" y="415" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#3B6D11">自动开浏览器，手机同 WiFi 记账</text></g>
+</svg>
+</div>
+
+<h2>四、需要改的代码（实施清单）</h2>
+
+<h3>改动 1 · <code>app/db.py</code>：数据目录跟着 exe 走</h3>
+<p>把原来的 4 行路径定义（第 13-16 行）替换为：</p>
+<pre><code>import sys
+
+def _app_dir() -> Path:
+    """打包后返回 exe 所在目录；开发调试时返回源码根目录。"""
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
+    return Path(__file__).resolve().parent.parent
+
+BASE_DIR = _app_dir()
+DATA_DIR = BASE_DIR / "data"
+DB_PATH = DATA_DIR / "ledger.db"
+BACKUP_DIR = BASE_DIR / "backups"</code></pre>
+<p>效果：exe 放在哪个文件夹，账本和备份就存到那个文件夹的 <code>data/</code>、<code>backups/</code>；在开发电脑上调试时仍用源码目录，不受影响。</p>
+
+<h3>改动 2 · <code>app/main.py</code>：让界面资源能被找到</h3>
+<p>把原来的 <code>STATIC_DIR</code> 定义（第 26-27 行）替换为：</p>
+<pre><code>import sys
+
+def _static_dir() -> Path:
+    """打包后资源在临时目录 _MEIPASS 中；开发时用源码目录。"""
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        return Path(meipass) / "static"
+    return Path(__file__).resolve().parent / "static"
+
+STATIC_DIR = _static_dir()</code></pre>
+
+<h3>改动 3 · 新增 <code>run_desktop.py</code>：启动入口</h3>
+<pre><code>"""Windows exe 启动入口：起服务 + 开浏览器 + 写运行日志。"""
+import sys, time, threading, webbrowser, traceback
+from pathlib import Path
+import uvicorn
+from app.main import app
+
+def _log_path() -> Path:
+    base = (Path(sys.executable).resolve().parent if getattr(sys, "frozen", False)
+            else Path(__file__).resolve().parent)
+    return base / "run.log"
+
+if getattr(sys, "frozen", False):
+    sys.stdout = sys.stderr = open(_log_path(), "a", encoding="utf-8")
+
+def _open_browser():
+    time.sleep(1.5)
+    webbrowser.open("http://127.0.0.1:8765")
+
+if __name__ == "__main__":
+    threading.Thread(target=_open_browser, daemon=True).start()
+    try:
+        uvicorn.run(app, host="0.0.0.0", port=8765, log_level="warning")
+    except Exception:
+        traceback.print_exc()
+        sys.stdout.flush()
+        raise</code></pre>
+<p>绑定 <code>0.0.0.0</code> 是为了让手机能访问；自动打开的是本机地址 <code>127.0.0.1:8765</code>。</p>
+
+<h3>改动 4（因隐藏控制台新增）· 退出程序的方式</h3>
+<div class="note">控制台隐藏后就没有黑窗口可以按 Ctrl+C 退出，必须补一个退出入口，否则关不掉程序。</div>
+<ul>
+<li>后端 <code>main.py</code> 增加 <code>POST /api/shutdown</code>：校验登录态后延迟约 0.5 秒结束进程，返回成功提示。</li>
+<li>前端「设置」抽屉里增加红色按钮「退出程序」，点一次确认后调用该接口，程序关闭。</li>
+<li>文件夹里再放一个备用 <code>停止.bat</code>（内容 <code>taskkill /IM 人情帐.exe /F</code>），万一网页打不开时可强制关闭。</li>
+</ul>
+
+<h2>五、打包配置（新增文件）</h2>
+
+<h3><code>renqing.spec</code></h3>
+<pre><code># -*- mode: python ; coding: utf-8 -*-
+a = Analysis(
+    ['run_desktop.py'],
+    pathex=[],
+    binaries=[],
+    datas=[('app/static', 'static')],
+    hiddenimports=[],
+    hookspath=[],
+    hooksconfig={},
+    runtime_hooks=[],
+    excludes=[],
+    noarchive=False,
+)
+pyz = PYZ(a.pure)
+exe = EXE(
+    pyz, a.scripts, [],
+    exclude_binaries=True,
+    name='人情帐',
+    debug=False,
+    strip=False,
+    upx=True,
+    console=False,
+)
+coll = COLLECT(
+    exe, a.binaries, a.datas,
+    strip=False, upx=True, upx_exclude=[],
+    name='人情帐',
+)</code></pre>
+<p><code>console=False</code> 即隐藏黑色控制台；<code>datas</code> 把网页界面打进包里；<code>COLLECT</code> 生成文件夹版（onedir）。</p>
+
+<h3><code>.github/workflows/build-exe.yml</code></h3>
+<pre><code>name: 打包 Windows exe
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+      - name: 打包
+        run: pyinstaller renqing.spec --noconsole --clean
+      - name: 上传成品
+        uses: actions/upload-artifact@v4
+        with:
+          name: 人情帐-Windows
+          path: dist/人情帐/</code></pre>
+<p>用 <code>workflow_dispatch</code> 表示手动触发——你想打包时，到 GitHub 仓库的 Actions 页面点一下「Run workflow」即可。云编译用 Python 3.11（对 PyInstaller 兼容性最稳），当前依赖在这版本下都能正常安装。</p>
+
+<h2>六、成品长什么样</h2>
+<div class="tree">人情帐/
+├─ 人情帐.exe          ← 双击这个
+├─ _internal/          ← 依赖和界面资源（不用管）
+│  └─ static/
+├─ data/
+│  └─ ledger.db        ← 账本数据，首次运行自动生成
+├─ backups/            ← 自动备份
+├─ run.log             ← 运行日志（隐藏控制台后用它排错）
+└─ 停止.bat            ← 备用强制退出</div>
+<div class="ok">拷走整个「人情帐」文件夹，就等于把程序和账本一起搬走；换电脑、做备份都很方便。建议放在 <code>D:\人情帐</code> 这类有写权限的位置，不要放 <code>C:\Program Files</code>。</div>
+
+<h2>七、拿到的 exe 怎么用</h2>
+<ol>
+<li>在 GitHub 仓库 Actions 页面下载 <code>人情帐-Windows</code>（一个 zip），解压得到「人情帐」文件夹。</li>
+<li>双击 <code>人情帐.exe</code>，浏览器会自动打开本地页面。</li>
+<li>exe 首次运行是<strong>空账本</strong>（真实数据目前在这台 Linux 机器上，且仓库按 .gitignore 不含数据）。到「导入导出」页上传以前导出的 <code>人情帐_*.xlsx</code> → 预览核对 → 确认入库，即可恢复 1295 笔数据。</li>
+<li>手机连同一个 WiFi，浏览器访问 <code>http://电脑的IP:8765</code>。Windows 防火墙首次可能弹窗，要选「允许访问」，否则手机连不上。</li>
+<li>要退出：设置 → 退出程序；或双击文件夹里的 <code>停止.bat</code>。</li>
+</ol>
+
+<h2>八、验证清单（打包完成后逐项检查）</h2>
+<ul class="chk">
+<li>下载解压后，双击 exe 能自动打开浏览器页面，账号 <code>admin / 123456</code> 可登录</li>
+<li>导入以前的导出文件，条数与金额一致（1295 笔 / 送出 334100 / 收到 465852）</li>
+<li>手机同 WiFi 用 <code>http://电脑IP:8765</code> 能打开并登录</li>
+<li>新增一笔礼金、编辑、删除均正常，数据写入 exe 旁的 <code>data/ledger.db</code></li>
+<li>设置里的修改密码、注销、清空数据（含备份）功能正常</li>
+<li>「退出程序」按钮能关闭程序；关掉后双击 exe 能重新启动且数据还在</li>
+<li>关闭控制台后若出错，<code>run.log</code> 里有可排查的日志</li>
+</ul>
+
+<h2>九、风险与前置条件</h2>
+<table>
+<tr><th>事项</th><th>说明与应对</th></tr>
+<tr><td>仓库写权限</td><td>此前我这边往 GitHub 仓库写文件遇到 403。实施时需要你确认：要么重新授权、要么把我生成好的配置文件由你手动上传到仓库。</td></tr>
+<tr><td>下载成品要登录</td><td>GitHub 的 Actions 产物需要登录账号才能下载，且保留期有限，生成后请尽快下载并另存一份。</td></tr>
+<tr><td>隐藏控制台看不到报错</td><td>所有运行输出写入 <code>run.log</code>，出问题看这个文件或告诉我。</td></tr>
+<tr><td>防火墙</td><td>首次运行 Windows 可能拦截 8765 端口，需在弹窗中允许专用网络访问。</td></tr>
+<tr><td>真实数据不受影响</td><td>打包和验证过程中不会改动你当前 Linux 上的账本；exe 里是独立的新库，靠导入恢复数据。</td></tr>
+</table>
+
+<h2>十、审核确认后我将执行</h2>
+<ol>
+<li>按第四节改动 4 处代码，并在本地 Linux 环境验证导入/导出/接口不受影响；</li>
+<li>生成 <code>renqing.spec</code>、<code>.github/workflows/build-exe.yml</code>、<code>停止.bat</code>；</li>
+<li>把改动与配置提交到你 GitHub 仓库（若权限不足，我把文件准备好交给你上传）；</li>
+<li>指导你触发云编译、下载 exe，然后按第八节逐项验证；</li>
+<li>验证通过后，把可复用的打包说明补进 README。</li>
+</ol>
+
+<div class="foot">本方案仅待审核，尚未修改任何程序代码，也未触发任何打包。你确认后我再开始执行。</div>
+
+</div>
+</body>
+</html>
