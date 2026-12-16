@@ -94,14 +94,19 @@ th{color:var(--muted);font-weight:500}
 </head>
 <body>
 <div class="wrap">
-  <h1>人情帐</h1>
-  <div class="sub">家庭随礼往来账本</div>
+  <div class="row" style="align-items:center;margin-bottom:18px">
+    <div style="flex:1">
+      <h1 style="margin-bottom:4px">人情帐</h1>
+      <div class="sub" style="margin-bottom:0">家庭随礼往来账本</div>
+    </div>
+    <button id="btnSettings" class="ghost small" style="flex:0 0 auto">⚙ 设置</button>
+  </div>
 
   <!-- 登录 -->
   <div id="loginView" class="card">
     <h2>登录</h2>
-    <label>账号</label><input id="lgUser" type="text" value="admin" autocomplete="username">
-    <label>密码</label><input id="lgPass" type="password" value="123456" autocomplete="current-password">
+    <label>账号</label><input id="lgUser" type="text" placeholder="默认账号 admin" autocomplete="username">
+    <label>密码</label><input id="lgPass" type="password" placeholder="请输入密码" autocomplete="current-password">
     <button id="lgBtn">登录</button>
   </div>
 
@@ -360,17 +365,24 @@ function renderPreview(d){
   });
 
   const nt = $('importNotice');
-  if(d.already_imported){
-    nt.innerHTML = '<div class="danger">检测到历史数据已经导入过。为避免重复，确认入库会被阻止。</div>';
-    $('commitBtn').disabled = true;
+  const exist = d.existing_count || 0;
+  if(exist > 0){
+    nt.innerHTML = '<div class="notice">数据库中已有 <b>'+fmt(exist)+'</b> 笔记录。'+
+      '确认入库会在这 <b>'+fmt(exist)+'</b> 笔后面<b>追加</b>本次的 '+fmt(d.total_gifts)+' 笔，'+
+      '<b>不会删除或覆盖原有数据</b>（入库前仍会自动备份）。'+
+      '若这两份是同一批数据，追加后会出现重复记录，请确认后再继续。</div>';
   } else {
     nt.innerHTML = `<div class="notice">确认后将建立户与事件，写入 ${fmt(d.total_gifts)} 条礼金记录，并先自动备份数据库。</div>`;
-    $('commitBtn').disabled = false;
   }
+  $('commitBtn').disabled = false;
 }
 
 $('commitBtn').onclick = async ()=>{
   if(!previewToken){ toast('请先上传预览'); return; }
+  const exist = (previewData && previewData.existing_count) || 0;
+  if(exist > 0){
+    if(!confirm(`库中已有 ${fmt(exist)} 笔记录。\n\n本次会把预览的 ${fmt(previewData.total_gifts)} 笔追加到现有数据后面，不会删除或清空原数据。\n\n如果这两份是同一批数据，追加后会出现重复。确定继续入库吗？`)) return;
+  }
   const mergeMap = {};
   document.querySelectorAll('.grp').forEach(grp=>{
     const sels = grp.querySelectorAll('.nm.sel');
@@ -869,6 +881,99 @@ async function confirmDeleteHousehold(hid){
     loadOverview(); loadPersons(); loadEvents();
   }catch(e){ toast(e.message||'删除失败'); }
 }
+// ---------- 设置：修改密码 / 注销 / 清空数据 ----------
+function backToLogin(){
+  closeSheet();
+  $('mainView').classList.add('hidden');
+  $('loginView').classList.remove('hidden');
+  $('lgUser').value = '';
+  $('lgPass').value = '';
+  $('previewResult').classList.add('hidden');
+  $('personDetailWrap').classList.add('hidden');
+  $('eventDetailWrap').classList.add('hidden');
+  previewToken = null; previewData = null; allPersons = []; _lastDetail = null;
+}
+$('btnSettings').onclick = ()=>{
+  openSheet('设置', `
+    <div class="card">
+      <h2 style="margin-top:0">修改密码</h2>
+      <div class="hint" style="margin-top:0">修改后新密码立即生效，当前登录状态不受影响。下次登录请用新密码。</div>
+      <label>原密码</label><input id="pwOld" type="password" placeholder="请输入当前密码" autocomplete="current-password">
+      <label>新密码</label><input id="pwNew" type="password" placeholder="请输入新密码（建议 6 位以上）" autocomplete="new-password">
+      <label>确认新密码</label><input id="pwNew2" type="password" placeholder="再输入一次新密码" autocomplete="new-password">
+      <button id="pwSave">确认修改</button>
+      <div class="hint" style="margin-top:10px">忘记原密码无法自行修改，需在数据库中重置。日常使用请牢记新密码。</div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">注销登录</h2>
+      <div class="hint" style="margin-top:0">退出当前账号，返回登录页面。</div>
+      <button id="btnLogout" class="ghost">注销</button>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">退出程序</h2>
+      <div class="hint" style="margin-top:0">关闭人情帐程序（仅电脑端 exe 有效）。网页版不会退出。</div>
+      <button id="btnExit" class="ghost">退出程序</button>
+    </div>
+    <div class="danger">
+      <h2 style="margin-top:0;color:inherit">清空所有数据</h2>
+      此操作会永久删除全部亲友户、酒席事件和礼金记录，并清空所有人的登录状态，<b>不可恢复</b>。<br>
+      清空前系统会自动备份数据库（备份在 30 天后自动移入回收站）。<br>
+      <b>清空后，账号密码将重置为 admin / 123456。</b>
+    </div>
+    <div class="card">
+      <label>请输入「清空」两个字以确认（其他内容无效）</label>
+      <input id="clearConfirm" type="text" placeholder="在此输入：清空">
+      <button id="btnClear" style="background:#9a2f22">确认清空所有数据</button>
+      <button id="btnClearCancel" class="ghost">取消</button>
+    </div>`);
+  // 修改密码
+  $('pwSave').onclick = async ()=>{
+    const oldPw = $('pwOld').value, newPw = $('pwNew').value, newPw2 = $('pwNew2').value;
+    if(!oldPw){ toast('请输入原密码'); return; }
+    if(!newPw){ toast('请输入新密码'); return; }
+    if(newPw !== newPw2){ toast('两次输入的新密码不一致'); return; }
+    const btn = $('pwSave'); btn.disabled = true; btn.textContent = '修改中...';
+    try{
+      const d = await api('/api/change-password', {method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({old:oldPw, new:newPw})});
+      if(!d.ok){ toast(d.msg||'修改失败'); return; }
+      toast(d.msg||'密码已修改');
+      $('pwOld').value=''; $('pwNew').value=''; $('pwNew2').value='';
+      closeSheet();
+    }catch(e){ toast(e.message||'修改失败'); }
+    finally{ btn.disabled=false; btn.textContent='确认修改'; }
+  };
+  // 注销
+  $('btnLogout').onclick = async ()=>{
+    try{ await api('/api/logout', {method:'POST'}); }catch(e){}
+    backToLogin();
+    toast('已注销');
+  };
+  // 退出程序（仅 exe）
+  $('btnExit').onclick = async ()=>{
+    if(!confirm('确定要关闭人情帐程序吗？\n\n关闭后手机也将无法访问，需重新双击 exe 启动。')) return;
+    try{
+      const d = await api('/api/shutdown', {method:'POST'});
+      toast(d.msg || '正在退出');
+    }catch(e){ toast('退出请求失败'); }
+  };
+  // 清空所有数据
+  $('btnClearCancel').onclick = ()=>{ $('clearConfirm').value=''; closeSheet(); };
+  $('btnClear').onclick = async ()=>{
+    if($('clearConfirm').value.trim() !== '清空'){ toast('请输入「清空」两个字以确认'); return; }
+    if(!confirm('最后确认：真的要清空所有数据吗？\n\n全部亲友、酒席和礼金记录将被永久删除，账号密码将重置为 admin / 123456。\n\n清空前会自动备份。')) return;
+    const btn = $('btnClear'); btn.disabled = true; btn.textContent = '清空中...';
+    try{
+      const d = await api('/api/clear-all', {method:'POST'});
+      if(!d.ok){ toast(d.msg||'清空失败'); return; }
+      const c = d.counts||{};
+      backToLogin();
+      toast(`已清空：${c.households||0} 户 / ${c.events||0} 场 / ${c.gifts||0} 笔。账号密码已重置为 admin / 123456`);
+    }catch(e){ toast(e.message||'清空失败'); }
+    finally{ btn.disabled=false; btn.textContent='确认清空所有数据'; }
+  };
+};
+
 // 自动恢复登录态，并默认加载概览
 api('/api/me').then(d=>{
   if(d.user){ $('loginView').classList.add('hidden'); $('mainView').classList.remove('hidden'); loadOverview(); }
