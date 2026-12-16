@@ -6,11 +6,18 @@ import hmac
 import os
 import secrets
 import sqlite3
+import sys
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+def _app_dir() -> Path:
+    """打包后返回 exe 所在目录；开发调试时返回源码根目录。"""
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
+    return Path(__file__).resolve().parent.parent
+
+BASE_DIR = _app_dir()
 DATA_DIR = BASE_DIR / "data"
 DB_PATH = DATA_DIR / "ledger.db"
 BACKUP_DIR = BASE_DIR / "backups"
@@ -194,6 +201,30 @@ def change_password(user_id: int, old: str, new: str) -> bool:
         return True
 
 
+BACKUP_RETENTION_DAYS = 30
+
+
+def cleanup_old_backups(retention_days: int = BACKUP_RETENTION_DAYS) -> list[str]:
+    """把超过保留期的备份移到系统回收站，返回被清理的文件名列表。"""
+    BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+    cutoff = datetime.now() - timedelta(days=retention_days)
+    trashed = []
+    for path in BACKUP_DIR.glob("ledger_*.db"):
+        try:
+            stamp = datetime.strptime(path.stem[len("ledger_"):], "%Y%m%d_%H%M%S")
+        except ValueError:
+            continue
+        if stamp < cutoff:
+            try:
+                from send2trash import send2trash
+                send2trash(str(path))
+                trashed.append(path.name)
+            except Exception:
+                # 回收站不可用时保留文件，绝不永久删除
+                pass
+    return trashed
+
+
 def backup_db() -> str:
     BACKUP_DIR.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -205,4 +236,33 @@ def backup_db() -> str:
     finally:
         dst.close()
         src.close()
+    cleanup_old_backups()
     return str(target)
+
+
+def clear_all_data() -> dict:
+    """清空所有业务数据，重置账号为 admin/123456 并让自增 ID 从 1 重新开始。
+    调用方需自行先备份（backup_db）。返回删除统计。"""
+    with transaction() as conn:
+        counts = {
+            "gifts": conn.execute("SELECT COUNT(*) AS n FROM gifts").fetchone()["n"],
+            "events": conn.execute("SELECT COUNT(*) AS n FROM events").fetchone()["n"],
+            "members": conn.execute("SELECT COUNT(*) AS n FROM members").fetchone()["n"],
+            "households": conn.execute("SELECT COUNT(*) AS n FROM households").fetchone()["n"],
+        }
+        # 按外键依赖顺序删除：礼金 -> 事件 -> 成员 -> 户
+        conn.execute("DELETE FROM gifts")
+        conn.execute("DELETE FROM events")
+        conn.execute("DELETE FROM members")
+        conn.execute("DELETE FROM households")
+        # 账号重置为默认 admin/123456
+        conn.execute("DELETE FROM users")
+        conn.execute(
+            "INSERT INTO users (username,password_hash,display_name,created_at) VALUES (?,?,?,?)",
+            ("admin", hash_password("123456"), "管理员", now_str()),
+        )
+        # 清掉所有会话，强制所有人重新登录
+        conn.execute("DELETE FROM sessions")
+        # 自增 ID 归零：清空 sqlite_sequence（WAL 下重建表编号仍连续）
+        conn.execute("DELETE FROM sqlite_sequence")
+    return counts
