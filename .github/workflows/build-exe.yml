@@ -1,0 +1,25 @@
+name: 打包 Windows exe
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+      - name: 打包
+        run: pyinstaller renqing.spec --noconsole --clean
+      - name: 上传成品
+        uses: actions/upload-artifact@v4
+        with:
+          name: 人情帐-Windows
+          path: dist/人情帐/
