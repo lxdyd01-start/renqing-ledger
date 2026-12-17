@@ -81,7 +81,7 @@ chaquopy {
             install "pypinyin==0.51.0"
             // 锁定纯 Python 传递依赖，避免拉取到含 C 扩展的新版本
             install "starlette==0.27.0"
-            install "anyio==4.3.0"
+            install "anyio==3.7.1"
             install "sniffio==1.3.1"
             install "idna==3.6"
             install "typing-extensions==4.9.0"
