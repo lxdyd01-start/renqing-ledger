@@ -55,6 +55,12 @@ def index():
     return FileResponse(STATIC_DIR / "index.html")
 
 
+@app.get("/api/health")
+def health():
+    """轻量健康检查，供 exe 启动器判断是否已有实例在运行（无需登录）。"""
+    return {"app": "gift_ledger", "ok": True}
+
+
 @app.get("/manifest.json")
 def manifest():
     return FileResponse(STATIC_DIR / "manifest.json", media_type="application/json")
