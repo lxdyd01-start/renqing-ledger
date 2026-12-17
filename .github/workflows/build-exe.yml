@@ -17,9 +17,10 @@ jobs:
           pip install -r requirements.txt
           pip install pyinstaller
       - name: 打包
-        run: pyinstaller renqing.spec --clean
+        # 隐藏控制台已写在 gift_ledger.spec 的 console=False，用 .spec 时不能再传 --noconsole
+        run: pyinstaller gift_ledger.spec --clean
       - name: 上传成品
         uses: actions/upload-artifact@v4
         with:
-          name: 人情帐-Windows
-          path: dist/人情帐/
+          name: gift_ledger-Windows
+          path: dist/gift_ledger/
