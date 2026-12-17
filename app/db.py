@@ -12,10 +12,25 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 def _app_dir() -> Path:
-    """打包后返回 exe 所在目录；开发调试时返回源码根目录。"""
+    """决定数据放在哪里。
+
+    - Android：run_mobile.py 会设置 RQ_DATA_DIR 指向 App 私有目录，优先使用；
+    - Windows exe：frozen 时跟随 exe 所在目录；
+    - 开发调试：源码根目录。
+
+    后两种行为与改动前完全一致。
+    """
+    env_dir = os.environ.get("RQ_DATA_DIR")
+    if env_dir:
+        return Path(env_dir)
     if getattr(sys, "frozen", False):
         return Path(sys.executable).resolve().parent
     return Path(__file__).resolve().parent.parent
+
+
+def _is_mobile() -> bool:
+    """Android 入口设置 RQ_MOBILE=1，用于选择平台相关的清理策略。"""
+    return os.environ.get("RQ_MOBILE") == "1"
 
 BASE_DIR = _app_dir()
 DATA_DIR = BASE_DIR / "data"
@@ -215,6 +230,14 @@ def cleanup_old_backups(retention_days: int = BACKUP_RETENTION_DAYS) -> list[str
         except ValueError:
             continue
         if stamp < cutoff:
+            if _is_mobile():
+                # 手机没有回收站，直接删除过期备份（数据已超过 30 天保留期）
+                try:
+                    path.unlink(missing_ok=True)
+                    trashed.append(path.name)
+                except Exception:
+                    pass
+                continue
             try:
                 from send2trash import send2trash
                 send2trash(str(path))
