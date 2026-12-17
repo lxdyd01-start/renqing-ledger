@@ -502,13 +502,24 @@ $('exExportBtn').onclick = async ()=>{
     let name='人情帐.xlsx';
     const m=cd.match(/filename\*=UTF-8''([^;]+)/);
     if(m) name=decodeURIComponent(m[1]);
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click();
-    a.remove(); URL.revokeObjectURL(url);
     let extra='';
     const sh=r.headers.get('X-Export-Stat');
     if(sh){ try{ const s=JSON.parse(decodeURIComponent(sh)); extra=`（${s.rows} 笔）`; }catch(e){} }
-    toast('已导出 Excel'+extra);
+    // Android App 内：WebView 的 a.download 不生效，交给原生保存
+    if(window.Android && typeof window.Android.saveExcel==='function'){
+      const reader=new FileReader();
+      reader.onload=()=>{
+        try{ window.Android.saveExcel(name, String(reader.result)); toast('已导出 Excel'+extra+' 到下载目录'); }
+        catch(e){ toast('保存失败：'+(e.message||e)); }
+      };
+      reader.onerror=()=>toast('读取导出文件失败');
+      reader.readAsDataURL(blob);
+    }else{
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click();
+      a.remove(); URL.revokeObjectURL(url);
+      toast('已导出 Excel'+extra);
+    }
   }catch(e){ toast(e.message||'导出失败'); }
   finally{ btn.disabled=false; btn.textContent='导出 Excel'; }
 };
