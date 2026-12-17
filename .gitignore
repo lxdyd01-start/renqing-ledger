@@ -16,6 +16,26 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 
+# ===== PyInstaller 打包产物 =====
+build/
+dist/
+*.spec.bak
+
+# ===== Android 构建产物 =====
+android/.gradle/
+android/local.properties
+android/app/build/
+android/build/
+android/.idea/
+*.apk
+# 构建时由 syncPythonApp 从仓库根 app/ 自动生成，不入库
+android/app/src/main/python/app/
+
+# ===== 签名证书（绝不入库） =====
+*.jks
+*.p12
+*.keystore
+
 # ===== 运行时与系统文件 =====
 *.log
 .DS_Store
