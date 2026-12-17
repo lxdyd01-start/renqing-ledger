@@ -1,0 +1,108 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'com.chaquo.python'
+}
+
+android {
+    namespace 'com.renqing.ledger'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.renqing.ledger"
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+
+        ndk {
+            // 现代安卓手机都是 arm64；x86_64 便于模拟器调试
+            abiFilters 'arm64-v8a', 'x86_64'
+        }
+    }
+
+    signingConfigs {
+        release {
+            // 从环境变量读取 CI 注入的正式签名证书
+            def ksFile = System.getenv("RQ_KEYSTORE_FILE")
+            if (ksFile) {
+                storeFile file(ksFile)
+                storeType "PKCS12"
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (System.getenv("RQ_KEYSTORE_FILE")) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+}
+
+chaquopy {
+    defaultConfig {
+        // Python 3.11 兼容性最好；Chaquopy 17.2 需要构建机同版本 Python 3.11
+        version = "3.11"
+        pip {
+            // 固定版本，避开 pydantic v2 的 Rust 扩展 pydantic-core（Android 无法安装）
+            install "fastapi==0.103.2"
+            install "pydantic==1.10.13"
+            install "uvicorn==0.24.0"
+            install "python-multipart==0.0.9"
+            install "xlrd==2.0.1"
+            install "openpyxl==3.1.2"
+            install "pypinyin==0.51.0"
+            // 锁定纯 Python 传递依赖，避免拉取到含 C 扩展的新版本
+            install "starlette==0.27.0"
+            install "anyio==4.3.0"
+            install "sniffio==1.3.1"
+            install "idna==3.6"
+            install "typing-extensions==4.9.0"
+            install "click==8.1.7"
+            install "h11==0.14.0"
+            install "et-xmlfile==1.1.0"
+            install "six==1.16.0"
+            // send2trash 不装：Android 分支已改用普通删除
+        }
+    }
+}
+
+// 构建前把仓库根的 app/ 核心代码同步进 Chaquopy 源码目录，
+// 保证 PC 与 Android 共用同一份后端代码，避免维护两份。
+tasks.register('syncPythonApp', Copy) {
+    from("${rootProject.projectDir}/../app") {
+        include '**/*.py'
+        include 'static/**'
+    }
+    into "${projectDir}/src/main/python/app"
+}
+
+// 在 Chaquopy 处理源码前完成同步；排除自身避免循环依赖
+afterEvaluate {
+    tasks.matching { t ->
+        t.name != 'syncPythonApp' &&
+        (t.name.startsWith('merge') || t.name.contains('Python') || t.name == 'preBuild')
+    }.configureEach {
+        dependsOn 'syncPythonApp'
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.13.1'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+}
