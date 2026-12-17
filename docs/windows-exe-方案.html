@@ -84,7 +84,7 @@
 <path d="M340 218 L340 238" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar)"/>
 <g><rect x="140" y="240" width="400" height="48" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/><text x="340" y="258" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#0C447C">第 4 步 · GitHub Actions 云编译</text><text x="340" y="275" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#185FA5">Windows 云主机运行 PyInstaller</text></g>
 <path d="M340 288 L340 308" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar)"/>
-<g><rect x="140" y="310" width="400" height="48" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/><text x="340" y="328" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#3C3489">第 5 步 · 网页下载成品</text><text x="340" y="345" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#534AB7">解压得到「人情帐」文件夹</text></g>
+<g><rect x="140" y="310" width="400" height="48" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/><text x="340" y="328" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#3C3489">第 5 步 · 网页下载成品</text><text x="340" y="345" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#534AB7">解压得到「gift_ledger」文件夹</text></g>
 <path d="M340 358 L340 378" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar)"/>
 <g><rect x="140" y="380" width="400" height="48" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/><text x="340" y="398" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#27500A">第 6 步 · 双击 exe 运行</text><text x="340" y="415" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#3B6D11">自动开浏览器，手机同 WiFi 记账</text></g>
 </svg>
@@ -155,12 +155,12 @@ if __name__ == "__main__":
 <ul>
 <li>后端 <code>main.py</code> 增加 <code>POST /api/shutdown</code>：校验登录态后延迟约 0.5 秒结束进程，返回成功提示。</li>
 <li>前端「设置」抽屉里增加红色按钮「退出程序」，点一次确认后调用该接口，程序关闭。</li>
-<li>文件夹里再放一个备用 <code>停止.bat</code>（内容 <code>taskkill /IM 人情帐.exe /F</code>），万一网页打不开时可强制关闭。</li>
+<li>文件夹里再放一个备用 <code>stop.bat</code>（内容 <code>taskkill /IM gift_ledger.exe /F</code>），万一网页打不开时可强制关闭。</li>
 </ul>
 
 <h2>五、打包配置（新增文件）</h2>
 
-<h3><code>renqing.spec</code></h3>
+<h3><code>gift_ledger.spec</code></h3>
 <pre><code># -*- mode: python ; coding: utf-8 -*-
 a = Analysis(
     ['run_desktop.py'],
@@ -211,33 +211,33 @@ jobs:
           pip install -r requirements.txt
           pip install pyinstaller
       - name: 打包
-        run: pyinstaller renqing.spec --noconsole --clean
+        run: pyinstaller gift_ledger.spec --clean
       - name: 上传成品
         uses: actions/upload-artifact@v4
         with:
-          name: 人情帐-Windows
-          path: dist/人情帐/</code></pre>
+          name: gift_ledger-Windows
+          path: dist/gift_ledger/</code></pre>
 <p>用 <code>workflow_dispatch</code> 表示手动触发——你想打包时，到 GitHub 仓库的 Actions 页面点一下「Run workflow」即可。云编译用 Python 3.11（对 PyInstaller 兼容性最稳），当前依赖在这版本下都能正常安装。</p>
 
 <h2>六、成品长什么样</h2>
 <div class="tree">人情帐/
-├─ 人情帐.exe          ← 双击这个
+├─ gift_ledger.exe          ← 双击这个
 ├─ _internal/          ← 依赖和界面资源（不用管）
 │  └─ static/
 ├─ data/
 │  └─ ledger.db        ← 账本数据，首次运行自动生成
 ├─ backups/            ← 自动备份
 ├─ run.log             ← 运行日志（隐藏控制台后用它排错）
-└─ 停止.bat            ← 备用强制退出</div>
-<div class="ok">拷走整个「人情帐」文件夹，就等于把程序和账本一起搬走；换电脑、做备份都很方便。建议放在 <code>D:\人情帐</code> 这类有写权限的位置，不要放 <code>C:\Program Files</code>。</div>
+└─ stop.bat            ← 备用强制退出</div>
+<div class="ok">拷走整个「gift_ledger」文件夹，就等于把程序和账本一起搬走；换电脑、做备份都很方便。建议放在 <code>D:\人情帐</code> 这类有写权限的位置，不要放 <code>C:\Program Files</code>。</div>
 
 <h2>七、拿到的 exe 怎么用</h2>
 <ol>
-<li>在 GitHub 仓库 Actions 页面下载 <code>人情帐-Windows</code>（一个 zip），解压得到「人情帐」文件夹。</li>
-<li>双击 <code>人情帐.exe</code>，浏览器会自动打开本地页面。</li>
+<li>在 GitHub 仓库 Actions 页面下载 <code>gift_ledger-Windows</code>（一个 zip），解压得到「gift_ledger」文件夹。</li>
+<li>双击 <code>gift_ledger.exe</code>，浏览器会自动打开本地页面。</li>
 <li>exe 首次运行是<strong>空账本</strong>（真实数据目前在这台 Linux 机器上，且仓库按 .gitignore 不含数据）。到「导入导出」页上传以前导出的 <code>人情帐_*.xlsx</code> → 预览核对 → 确认入库，即可恢复 1295 笔数据。</li>
 <li>手机连同一个 WiFi，浏览器访问 <code>http://电脑的IP:8765</code>。Windows 防火墙首次可能弹窗，要选「允许访问」，否则手机连不上。</li>
-<li>要退出：设置 → 退出程序；或双击文件夹里的 <code>停止.bat</code>。</li>
+<li>要退出：设置 → 退出程序；或双击文件夹里的 <code>stop.bat</code>。</li>
 </ol>
 
 <h2>八、验证清单（打包完成后逐项检查）</h2>
@@ -264,7 +264,7 @@ jobs:
 <h2>十、审核确认后我将执行</h2>
 <ol>
 <li>按第四节改动 4 处代码，并在本地 Linux 环境验证导入/导出/接口不受影响；</li>
-<li>生成 <code>renqing.spec</code>、<code>.github/workflows/build-exe.yml</code>、<code>停止.bat</code>；</li>
+<li>生成 <code>gift_ledger.spec</code>、<code>.github/workflows/build-exe.yml</code>、<code>stop.bat</code>；</li>
 <li>把改动与配置提交到你 GitHub 仓库（若权限不足，我把文件准备好交给你上传）；</li>
 <li>指导你触发云编译、下载 exe，然后按第八节逐项验证；</li>
 <li>验证通过后，把可复用的打包说明补进 README。</li>
