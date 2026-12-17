@@ -4,6 +4,18 @@ plugins {
     id 'com.chaquo.python'
 }
 
+// 在配置阶段就把仓库根的 app/ 后端代码同步进 Chaquopy 源码目录。
+// 配置阶段先于任何 task 执行，因此不存在任务时序问题。
+// PC 与 Android 由此共用同一份核心代码，无需维护两份。
+copy {
+    from("${rootProject.projectDir}/../app") {
+        include '**/*.py'
+        include 'static/**'
+        exclude '**/__pycache__/**'
+    }
+    into "${projectDir}/src/main/python/app"
+}
+
 android {
     namespace 'com.renqing.ledger'
     compileSdk 35
@@ -79,26 +91,6 @@ chaquopy {
             install "six==1.16.0"
             // send2trash 不装：Android 分支已改用普通删除
         }
-    }
-}
-
-// 构建前把仓库根的 app/ 核心代码同步进 Chaquopy 源码目录，
-// 保证 PC 与 Android 共用同一份后端代码，避免维护两份。
-tasks.register('syncPythonApp', Copy) {
-    from("${rootProject.projectDir}/../app") {
-        include '**/*.py'
-        include 'static/**'
-    }
-    into "${projectDir}/src/main/python/app"
-}
-
-// 在 Chaquopy 处理源码前完成同步；排除自身避免循环依赖
-afterEvaluate {
-    tasks.matching { t ->
-        t.name != 'syncPythonApp' &&
-        (t.name.startsWith('merge') || t.name.contains('Python') || t.name == 'preBuild')
-    }.configureEach {
-        dependsOn 'syncPythonApp'
     }
 }
 
