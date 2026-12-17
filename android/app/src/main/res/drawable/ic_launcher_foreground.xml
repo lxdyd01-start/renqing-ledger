@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 礼盒前景：108x108 安全区内绘制，用于自适应图标 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 盒身 -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M30,52 L78,52 L78,86 L30,86 Z" />
+    <!-- 盒盖 -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M26,44 L82,44 L82,54 L26,54 Z" />
+    <!-- 竖丝带（深红） -->
+    <path android:fillColor="#B22222"
+        android:pathData="M50,44 L58,44 L58,86 L50,86 Z" />
+    <!-- 蝴蝶结（两个环 + 中心） -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M54,44 C40,44 34,34 40,28 C46,23 54,36 54,44 Z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M54,44 C68,44 74,34 68,28 C62,23 54,36 54,44 Z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M51,42 L57,42 L57,48 L51,48 Z" />
+</vector>
