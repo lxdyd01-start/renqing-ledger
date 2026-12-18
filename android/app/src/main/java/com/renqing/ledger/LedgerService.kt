@@ -11,7 +11,9 @@ import android.os.Build
 import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import com.chaquo.python.AndroidPlatform
 import com.chaquo.python.Python
+import java.io.File
 
 /** 前台服务：在后台线程里启动 Python/uvicorn，常驻通知保证进程不被系统回收。 */
 class LedgerService : Service() {
@@ -24,6 +26,18 @@ class LedgerService : Service() {
     }
 
     private var pyThread: Thread? = null
+
+    private fun statusFile(): File = File(filesDir, "rq_data/boot_status.txt")
+
+    private fun writeStatus(msg: String) {
+        try {
+            val f = statusFile()
+            f.parentFile?.mkdirs()
+            f.writeText(msg)
+        } catch (e: Exception) {
+            Log.w(TAG, "写状态文件失败", e)
+        }
+    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
@@ -41,10 +55,17 @@ class LedgerService : Service() {
         if (pyThread == null || pyThread?.isAlive != true) {
             pyThread = Thread {
                 try {
+                    // PyApplication 已在 Application.onCreate 初始化 Python；
+                    // 此处兜底，保证任何情况下都以 AndroidPlatform 启动（幂等）。
+                    if (!Python.isStarted()) {
+                        Python.start(AndroidPlatform(applicationContext))
+                    }
+                    val filesDirPath = applicationContext.filesDir.absolutePath
                     val py = Python.getInstance()
-                    py.getModule("run_mobile").callAttr("main")
+                    py.getModule("run_mobile").callAttr("main", filesDirPath)
                 } catch (e: Exception) {
                     Log.e(TAG, "启动 Python 服务失败", e)
+                    writeStatus("启动失败：\n${e.stackTraceToString()}")
                 }
             }.apply { isDaemon = true; start() }
         }
@@ -53,7 +74,9 @@ class LedgerService : Service() {
 
     private fun stopPython() {
         try {
-            Python.getInstance().getModule("run_mobile").callAttr("stop")
+            if (Python.isStarted()) {
+                Python.getInstance().getModule("run_mobile").callAttr("stop")
+            }
         } catch (e: Exception) {
             Log.w(TAG, "停止 Python 服务时出错", e)
         }
