@@ -31,6 +31,9 @@ android/.idea/
 # 构建时由 syncPythonApp 从仓库根 app/ 自动生成，不入库
 android/app/src/main/python/app/
 
+# ===== IDE 个人配置（任意层级） =====
+.idea/
+
 # ===== 签名证书（绝不入库） =====
 *.jks
 *.p12
