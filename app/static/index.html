@@ -6,101 +6,405 @@
 <meta name="theme-color" content="#b3382c">
 <title>人情帐</title>
 <link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/icon.svg">
 <style>
 :root{
-  --bg:#f5f3ef; --card:#ffffff; --ink:#2b2b2b; --muted:#7a7670;
-  --line:#e6e2db; --brand:#b3382c; --brand-soft:#fbece8;
-  --in:#1d7a5a; --out:#b3382c; --warn:#c77a16; --ok:#1d7a5a;
+  --bg:#f5f1e8; --bg-deep:#eee8dc; --card:#fffdf8; --white:#fff; --ink:#292723; --muted:#736e66;
+  --line:#e4ded2; --line-strong:#d5ccbc; --brand:#b43b2f; --brand-dark:#922d24; --brand-soft:#fae9e4;
+  --in:#24745c; --in-soft:#e4f2ec; --out:#b43b2f; --out-soft:#fae9e4;
+  --warn:#a86413; --warn-soft:#fff4df; --ok:#24745c;
+  --shadow:0 10px 30px rgba(60,45,28,.08); --shadow-soft:0 2px 10px rgba(60,45,28,.05);
+  --radius:16px; --nav-height:74px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
-  font-size:15px;line-height:1.6;padding-bottom:env(safe-area-inset-bottom)}
-.wrap{max-width:760px;margin:0 auto;padding:16px}
-h1{font-size:22px;margin:0 0 4px}
-h2{font-size:17px;margin:22px 0 10px}
-.sub{color:var(--muted);font-size:13px;margin-bottom:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;
-  padding:16px;margin-bottom:14px}
-label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}
-input[type=text],input[type=password],input[type=file]{width:100%;padding:11px 12px;
-  border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15px;color:var(--ink)}
-button{width:100%;padding:12px;border:0;border-radius:11px;font-size:15px;
-  background:var(--brand);color:#fff;font-weight:600;cursor:pointer;margin-top:12px}
-button:disabled{opacity:.5;cursor:not-allowed}
-button.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
-button.small{width:auto;padding:7px 14px;font-size:13px;margin:0}
-.row{display:flex;gap:10px}.row>*{flex:1}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;background:
+  radial-gradient(circle at 12% 0%,rgba(180,59,47,.055),transparent 28%),var(--bg);
+  color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:16px;line-height:1.55;padding-bottom:calc(var(--nav-height) + env(safe-area-inset-bottom) + 18px)}
+button,input,select{font:inherit}
+button{touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(180,59,47,.24);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:18px 15px 28px}
+.app-header{display:flex;align-items:flex-start;gap:14px;margin:2px 0 18px}
+.app-header>div:first-child{flex:1;min-width:0}
+.header-actions{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.about-pill{width:auto;min-height:44px;margin:0;padding:0 13px;border-radius:999px;background:var(--white);
+  color:var(--brand);border:1px solid var(--line);box-shadow:var(--shadow-soft);font-size:13px}
+.eyebrow{color:var(--brand);font-size:12px;font-weight:700;letter-spacing:.12em;margin-bottom:2px}
+h1{font-size:26px;line-height:1.2;margin:0 0 4px;letter-spacing:-.02em}
+h2{font-size:18px;line-height:1.35;margin:24px 4px 11px}
+.sub{color:var(--muted);font-size:13px;margin:0}
+.card,.section-block{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;margin-bottom:14px;box-shadow:var(--shadow-soft)}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:13px 0 6px}
+input[type=text],input[type=password],input[type=file],input[type=date],select{
+  width:100%;min-height:46px;padding:11px 12px;border:1px solid var(--line-strong);border-radius:11px;
+  background:var(--white);font-size:16px;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(180,59,47,.09);outline:none}
+button{width:100%;min-height:46px;padding:12px 16px;border:0;border-radius:12px;font-size:15px;
+  background:var(--brand);color:#fff;font-weight:700;cursor:pointer;margin-top:12px;transition:transform .1s,opacity .15s}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.48;cursor:not-allowed}
+button.ghost{background:var(--white);color:var(--brand);border:1px solid var(--brand)}
+button.small{width:auto;min-height:40px;padding:7px 13px;font-size:13px;margin:0}
+.icon-button{width:44px;min-height:44px;padding:0;margin:0;border-radius:50%;background:var(--white);
+  color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow-soft);display:grid;place-items:center}
+.icon-button svg,.tabs button svg,.quick-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs #tabMore svg circle{fill:currentColor;stroke:none}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.form-row{align-items:flex-end}
+.fsel{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
+  linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 17px) 20px,calc(100% - 12px) 20px;
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:32px}
+.quick{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:16px}
+.quick-card{display:flex;align-items:center;gap:13px;text-align:left;padding:14px 15px;margin:0;min-height:82px;
+  border-radius:16px;box-shadow:var(--shadow-soft);position:relative;overflow:hidden}
+.quick-card::after{content:"";position:absolute;width:92px;height:92px;border-radius:50%;right:-28px;top:-34px;
+  background:rgba(255,255,255,.1)}
+.quick-card.in-card{background:var(--in)}
+.quick-card.out-card{background:var(--brand)}
+.quick-icon{width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:0 0 auto}
+.quick-icon svg{width:24px;height:24px}
+.quick-copy{display:flex;flex-direction:column;flex:1;min-width:0;position:relative;z-index:1}
+.quick-copy strong{font-size:17px;line-height:1.3}
+.quick-copy small{font-size:12px;font-weight:500;opacity:.86;margin-top:2px}
+.quick-arrow{font-size:25px;font-weight:400;opacity:.82;position:relative;z-index:1}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
-.stat .n{font-size:20px;font-weight:700}
-.stat .l{font-size:12px;color:var(--muted)}
+.stat{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:12px 13px}
+.stat .n{font-size:21px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
+.stat .l{font-size:12px;color:var(--muted);margin-top:2px}
+.stat .extra{font-size:11px;color:var(--muted);margin-top:4px}
 .out{color:var(--out)}.in{color:var(--in)}
+.summary-card{background:linear-gradient(145deg,#342f29,#4a4035);color:#fff;border:0;border-radius:20px;
+  padding:19px 19px 17px;margin-bottom:12px;box-shadow:0 14px 34px rgba(52,47,41,.2);position:relative;overflow:hidden}
+.summary-card::after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;right:-62px;top:-72px;
+  background:rgba(255,255,255,.06)}
+.summary-kicker{font-size:12px;letter-spacing:.08em;color:rgba(255,255,255,.68);font-weight:700}
+.summary-main{display:flex;align-items:baseline;gap:8px;margin:5px 0 2px;position:relative;z-index:1}
+.summary-amount{font-size:31px;line-height:1.2;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.summary-delta{font-size:12px;color:rgba(255,255,255,.72)}
+.summary-explain{font-size:14px;margin:5px 0 15px;color:rgba(255,255,255,.9);position:relative;z-index:1}
+.summary-split{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid rgba(255,255,255,.15);padding-top:13px;position:relative;z-index:1}
+.summary-split span{display:block;font-size:11px;color:rgba(255,255,255,.62)}
+.summary-split strong{display:block;font-size:17px;margin-top:1px;font-variant-numeric:tabular-nums}
+.summary-split .in{color:#9ddbc7}.summary-split .out{color:#ffb9ae}
+.year-list,.item-list,.record-list{display:grid;gap:9px}
+.year-row{display:grid;grid-template-columns:72px 1fr 1fr;align-items:center;gap:8px;background:var(--white);
+  border:1px solid var(--line);border-radius:13px;padding:11px 13px}
+.year-row .yr{font-weight:800;font-size:16px}
+.year-row .yr small{display:block;color:var(--muted);font-size:11px;font-weight:500}
+.year-money{text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+.year-money small{display:block;color:var(--muted);font-size:10px}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.tag.out{background:var(--out-soft);color:var(--out)}
+.tag.in{background:var(--in-soft);color:var(--in)}
+.tag.neutral{background:#eeeae2;color:var(--muted)}
+.notice{background:var(--warn-soft);border:1px solid #efd5aa;color:#7b4d13;border-radius:12px;padding:11px 13px;font-size:13px;margin-bottom:12px}
+.danger{background:var(--brand-soft);border:1px solid #efc5bd;color:#842a21;border-radius:12px;padding:11px 13px;font-size:13px;margin-bottom:12px}
+.hint{font-size:12px;color:var(--muted);margin-top:7px}
+.empty-state,.loading-state,.error-state{text-align:center;padding:34px 20px;background:var(--card);
+  border:1px dashed var(--line-strong);border-radius:var(--radius);margin-bottom:14px}
+.empty-state .state-icon{width:46px;height:46px;margin:0 auto 10px;border-radius:14px;background:var(--brand-soft);
+  color:var(--brand);display:grid;place-items:center;font-weight:800;font-size:18px}
+.empty-state strong,.error-state strong{display:block;font-size:16px;margin-bottom:4px}
+.empty-state p,.error-state p{font-size:13px;color:var(--muted);margin:0 auto;max-width:300px}
+.empty-state button,.error-state button{width:auto;min-height:40px;margin:14px auto 0;padding:8px 18px;font-size:13px}
+.loading-state{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:13px;border-style:solid}
+.spinner{width:18px;height:18px;border:2px solid var(--line-strong);border-top-color:var(--brand);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.person-card,.event-card,.record-row{background:var(--white);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-soft)}
+.person-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;width:100%;padding:13px 14px;margin:0;
+  color:var(--ink);text-align:left;font-weight:400}
+.person-name{font-size:16px;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.person-sub{font-size:11px;color:var(--muted);grid-column:1}
+.person-net{grid-column:2;grid-row:1/3;text-align:right;align-self:center;font-size:14px;font-weight:750}
+.person-net small{display:block;font-size:10px;color:var(--muted);font-weight:500;margin-top:2px}
+.person-flow{grid-column:1/3;display:flex;gap:12px;padding-top:8px;border-top:1px solid var(--line);
+  font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.event-group{margin-bottom:18px}
+.event-group-title{display:flex;align-items:center;gap:8px;margin:0 2px 9px;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.06em}
+.event-group-title::after{content:"";height:1px;background:var(--line);flex:1}
+.event-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;width:100%;padding:14px;margin:0;
+  color:var(--ink);text-align:left;font-weight:400}
+.event-title{font-size:15px;font-weight:750;line-height:1.4;overflow-wrap:anywhere}
+.event-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.event-amount{grid-column:2;grid-row:1/3;align-self:center;text-align:right;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.event-amount small{display:block;font-size:10px;color:var(--muted);font-weight:500}
+.detail-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin-bottom:13px;box-shadow:var(--shadow-soft)}
+.detail-head{display:flex;align-items:flex-start;gap:10px}
+.detail-head h2{margin:0;flex:1;font-size:18px;overflow-wrap:anywhere}
+.detail-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.detail-actions button{flex:0 0 auto}
+.detail-summary{font-size:13px;color:var(--muted);margin-top:7px;line-height:1.7}
+.record-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:12px 13px}
+.record-main{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
+.record-main strong{font-size:14px;overflow-wrap:anywhere}
+.record-note{grid-column:1;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+.record-amount{grid-column:2;grid-row:1;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.record-actions{grid-column:1/3;display:flex;justify-content:flex-end;gap:6px;padding-top:7px;border-top:1px solid var(--line)}
+.mini-btn{width:auto;min-height:36px;padding:5px 12px;font-size:12px;border-radius:9px;margin:0}
+.mini-btn.edit{background:var(--white);color:var(--brand);border:1px solid var(--brand)}
+.mini-btn.del{background:var(--white);color:#8a2b22;border:1px solid #d8a79f}
+.own-badge{display:inline-block;background:var(--in-soft);color:var(--in);font-size:10px;font-weight:700;
+  padding:2px 7px;border-radius:999px;margin-left:5px;vertical-align:2px}
+.section-block{padding:14px;margin-bottom:16px;border-radius:18px}
+.section-head{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.section-head h2{margin:0;font-size:17px}
+.section-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--brand-soft);color:var(--brand)}
+.section-tag.ok{background:var(--in-soft);color:var(--in)}
+.more-heading{margin:4px 3px 13px}
+.more-heading h2{margin:0 0 3px;font-size:22px}
+.more-heading p{margin:0;color:var(--muted);font-size:13px}
+.import-block{border-top:4px solid var(--brand)}
+.export-block{border-top:4px solid var(--in)}
+.table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
-th{color:var(--muted);font-weight:500}
-.tag{display:inline-block;padding:1px 7px;border-radius:6px;font-size:11px}
-.tag.out{background:var(--brand-soft);color:var(--out)}
-.tag.in{background:#e4f3ec;color:var(--in)}
-.notice{background:#fff7e8;border:1px solid #f0d9a8;color:#8a5a10;
-  border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
-.danger{background:#fbece8;border:1px solid #f0c4bb;color:#9a2f22;
-  border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
-.grp{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+th,td{text-align:left;padding:8px 7px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-size:11px;font-weight:700}
+tr:last-child td{border-bottom:0}
+.segmented{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin-bottom:14px;
+  background:#e9e2d6;border-radius:14px}
+.segmented button{margin:0;min-height:42px;background:transparent;color:var(--muted);box-shadow:none;font-size:14px}
+.segmented button.on{background:var(--white);color:var(--brand);box-shadow:var(--shadow-soft)}
+.wizard-progress{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 18px}
+.wizard-step{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted)}
+.wizard-step span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#ebe5da;
+  color:var(--muted);font-size:12px;font-weight:800;border:2px solid transparent}
+.wizard-step small{font-size:10px;white-space:nowrap}
+.wizard-step.on span{background:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(180,59,47,.22)}
+.wizard-step.on small{color:var(--brand);font-weight:700}
+.wizard-step.done span{background:var(--in-soft);color:var(--in);border-color:#a8d8c8}
+.import-step{animation:fadeIn .18s ease-out}
+@keyframes fadeIn{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+.step-heading{margin:0 1px 13px}
+.step-heading>span{display:inline-block;color:var(--brand);font-size:11px;font-weight:800;letter-spacing:.08em}
+.step-heading h3{font-size:18px;margin:2px 0 2px}
+.step-heading p{margin:0;color:var(--muted);font-size:12px}
+.upload-box{background:var(--white);border:1.5px dashed var(--line-strong);border-radius:15px;padding:15px;text-align:center}
+.upload-box label{margin:0 0 8px}
+.upload-box input[type=file]{font-size:13px}
+.file-name{font-size:12px;color:var(--muted);margin:9px 0 2px;overflow-wrap:anywhere}
+.wizard-actions{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:9px;margin-top:16px}
+.wizard-actions button{margin:0}
+.export-actions{grid-template-columns:auto 1fr;margin-top:12px}
+.export-actions button:first-child{min-width:96px}
+.filter-details{margin:12px 0 4px;background:var(--white);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.filter-details summary{cursor:pointer;padding:12px 13px;font-size:13px;font-weight:700;color:var(--ink);list-style:none;
+  display:flex;align-items:center;justify-content:space-between}
+.filter-details summary::-webkit-details-marker{display:none}
+.filter-details summary::after{content:"＋";color:var(--brand);font-size:17px;font-weight:500}
+.filter-details[open] summary::after{content:"−"}
+.filter-details[open] summary{border-bottom:1px solid var(--line)}
+.filter-body,.warning-list{padding:2px 13px 14px}
+.warning-list{font-size:12px;color:var(--muted);line-height:1.75}
+.check-row{display:flex;align-items:flex-start;gap:10px;background:var(--white);border:1px solid var(--line);
+  border-radius:13px;padding:12px;margin:10px 0 0;color:var(--ink);cursor:pointer}
+.check-row input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--brand);flex:0 0 auto}
+.check-row span{display:flex;flex-direction:column}
+.check-row strong{font-size:13px}.check-row small{font-size:11px;color:var(--muted);margin-top:2px}
+.export-stat{background:var(--in-soft);color:#205f4d;border-radius:12px;padding:11px 12px;font-size:12px;line-height:1.65;margin-top:12px}
+.export-stat b{font-size:14px}
+.done-state{text-align:center;padding:28px 12px 10px}
+.done-state .state-icon{width:52px;height:52px;margin:0 auto 12px;border-radius:50%;background:var(--in);color:#fff;
+  display:grid;place-items:center;font-size:24px;font-weight:800;box-shadow:0 8px 22px rgba(36,116,92,.22)}
+.done-state h3{margin:0 0 6px;font-size:19px}
+.done-state p{margin:0 auto;max-width:340px;color:var(--muted);font-size:13px;line-height:1.7}
+.done-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;max-width:340px;margin:18px auto 0}
+.done-actions button{margin:0}
+.filter-chips{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 11px;scrollbar-width:none}
+.filter-chips::-webkit-scrollbar{display:none}
+.filter-chip{width:auto;min-height:38px;padding:6px 14px;margin:0;flex:0 0 auto;border-radius:999px;
+  background:var(--white);color:var(--muted);border:1px solid var(--line-strong);font-size:12px;font-weight:650}
+.filter-chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.impact-card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.impact-card h3{margin:0 0 8px;font-size:17px;line-height:1.45}
+.impact-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.impact-list{display:grid;gap:8px;margin-top:12px}
+.impact-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.impact-row span{color:var(--muted)}.impact-row strong{text-align:right}
+.backup-note{display:flex;gap:8px;align-items:flex-start;background:var(--in-soft);color:#205f4d;border-radius:12px;
+  padding:10px 12px;font-size:12px;line-height:1.6;margin-bottom:12px}
+.confirm-actions{display:grid;gap:9px;margin-top:14px}
+.confirm-actions button{margin:0}
+.confirm-actions .ghost{background:#342f29;color:#fff;border-color:#342f29}
+.confirm-actions .confirm-danger{margin-top:2px;background:var(--white);color:#8a2b22;border:1px solid #d8a79f}
+.detail-sheet-note{font-size:12px;color:var(--muted);margin:-4px 2px 12px}
+.backup-status-card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.backup-status-card.stale{background:var(--warn-soft);border-color:#efd5aa}
+.backup-status-card h3{margin:0 0 5px;font-size:16px}
+.backup-status-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.7}
+.backup-list{display:grid;gap:9px}
+.backup-card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:13px;box-shadow:var(--shadow-soft)}
+.backup-card.invalid{background:#fff8f6;border-color:#efc5bd}
+.backup-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.backup-head strong{font-size:14px;overflow-wrap:anywhere}
+.backup-time{font-size:11px;color:var(--muted)}
+.backup-counts{display:flex;flex-wrap:wrap;gap:10px;color:var(--muted);font-size:11px;margin:7px 0}
+.backup-counts b{color:var(--ink)}
+.backup-actions{display:flex;justify-content:flex-end;gap:7px;padding-top:8px;border-top:1px solid var(--line)}
+.backup-actions button{width:auto;min-height:36px;margin:0;padding:5px 12px;font-size:12px}
+.backup-empty{text-align:center;padding:25px 15px;color:var(--muted);font-size:13px}
+.about-hero{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:16px;margin-bottom:12px}
+.about-hero img{width:64px;height:64px;border-radius:17px;box-shadow:var(--shadow-soft)}
+.about-hero h3{margin:0;font-size:21px}
+.about-hero p{margin:2px 0 6px;color:var(--muted);font-size:13px}
+.version-badge{display:inline-block;background:var(--brand-soft);color:var(--brand);border-radius:999px;
+  padding:2px 9px;font-size:11px;font-weight:800}
+.about-box{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:12px}
+.about-box h3{margin:0 0 8px;font-size:16px}
+.about-box p{margin:0;font-size:13px;color:var(--muted);line-height:1.75}
+.privacy-list{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.privacy-list li{display:flex;gap:8px;font-size:13px;line-height:1.6}
+.privacy-list li::before{content:"✓";color:var(--in);font-weight:800}
+.about-rows{display:grid;gap:0}
+.about-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.about-row:first-child{border-top:0}
+.about-row span{color:var(--muted);flex:0 0 auto}
+.about-row strong,.about-row a{text-align:right;overflow-wrap:anywhere;color:var(--ink);font-weight:650}
+.about-row a{color:var(--brand);text-decoration:none}
+.about-updates{margin:0;padding-left:19px;color:var(--muted);font-size:12px;line-height:1.8}
+.support-box{background:linear-gradient(145deg,var(--brand-soft),#fffdf8);border:1px solid #efc5bd;
+  border-radius:15px;padding:15px;margin-bottom:12px;text-align:center}
+.support-box h3{margin:0 0 5px;font-size:16px}
+.support-box p{margin:0 auto;max-width:320px;color:var(--muted);font-size:12px;line-height:1.7}
+.support-box button{width:auto;margin:12px auto 0;min-height:40px;padding:7px 18px}
+.wechat-qr{margin-top:13px;padding-top:13px;border-top:1px solid rgba(180,59,47,.16)}
+.wechat-qr img{display:block;width:min(250px,80vw);height:auto;margin:0 auto;border-radius:14px;box-shadow:var(--shadow-soft)}
+.wechat-qr span{display:block;margin-top:8px;font-size:11px;color:var(--muted)}
+.about-license{text-align:center;color:var(--muted);font-size:12px;padding:4px 0 8px}
+.recent-row{width:100%;margin:0;color:var(--ink);text-align:left;font-weight:400}
+.recent-row .record-main{font-size:14px}
+.recent-row .record-note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.single-action{margin-top:12px}
+.single-action button{margin:0}
+.sheet .check-row{margin-top:10px}
+html.senior body{font-size:18px}
+html.senior .sub,html.senior .hint,html.senior label,html.senior .event-meta,html.senior .person-sub,
+html.senior .detail-summary,html.senior .record-note{font-size:15px}
+html.senior button,html.senior input,html.senior select{font-size:17px}
+html.senior .card,html.senior .section-block,html.senior .detail-card{padding:18px}
+.grp{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px;background:var(--white)}
 .grp .py{font-size:11px;color:var(--muted)}
-.grp .names{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.nm{padding:5px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:#fff;font-size:13px}
+.grp .names{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px}
+.nm{padding:7px 11px;border:1px solid var(--line-strong);border-radius:10px;cursor:pointer;background:var(--white);font-size:13px}
 .nm.sel{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
 .nm small{color:var(--muted);margin-left:4px}
-.hint{font-size:12px;color:var(--muted);margin-top:6px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
-  background:#2b2b2b;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;
-  opacity:0;pointer-events:none;transition:opacity .2s;z-index:99}
-#toast.show{opacity:1}
-.hidden{display:none !important}
 .scroll{max-height:320px;overflow:auto}
-.tabs{display:flex;gap:6px;margin-bottom:14px}
-.tabs button{margin:0;background:#fff;color:var(--muted);border:1px solid var(--line);font-weight:500}
-.tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
-.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.quick button{margin:0;padding:16px 10px;font-size:15px;border-radius:14px;line-height:1.35}
-.quick button .ico{display:block;font-size:22px;margin-bottom:4px}
-.quick .q-in{background:var(--in)}
-.quick .q-out{background:var(--brand)}
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;
-  border-radius:18px 18px 0 0;padding:18px 16px 26px}
-.sheet h2{margin-top:2px}
+.hidden{display:none !important}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(5,1fr);
+  align-items:end;padding:7px 6px calc(7px + env(safe-area-inset-bottom));background:rgba(255,253,248,.94);
+  border-top:1px solid var(--line);backdrop-filter:blur(16px);box-shadow:0 -8px 28px rgba(54,41,26,.08)}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;
+  margin:0;padding:5px 2px;background:transparent;color:var(--muted);font-size:10px;font-weight:600;border-radius:12px}
+.tabs button.on{color:var(--brand);background:var(--brand-soft)}
+.tabs .nav-add{color:var(--brand);overflow:visible}
+.nav-add-circle{display:grid;place-items:center;width:42px;height:42px;margin-top:-18px;border-radius:50%;
+  background:var(--brand);color:#fff;font-size:26px;line-height:1;font-weight:300;box-shadow:0 7px 18px rgba(180,59,47,.32);
+  border:4px solid var(--card)}
+.tabs .nav-add.on{background:transparent;color:var(--brand)}
+.tabs .nav-add.on .nav-add-circle{background:var(--brand-dark)}
+.overlay{position:fixed;inset:0;background:rgba(30,25,20,.5);z-index:70;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+.sheet{background:var(--bg);width:100%;max-width:760px;max-height:92dvh;overflow:auto;
+  border-radius:22px 22px 0 0;padding:0 16px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -18px 50px rgba(0,0,0,.18)}
+.sheet-head{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:12px;padding:15px 0 12px;
+  background:linear-gradient(var(--bg) 82%,rgba(245,241,232,0))}
+.sheet-head h2{margin:0;flex:1;font-size:18px}
+.sheet-save{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));z-index:7;margin:16px -16px calc(-24px - env(safe-area-inset-bottom));
+  padding:10px 16px calc(14px + env(safe-area-inset-bottom));background:rgba(245,241,232,.95);backdrop-filter:blur(12px);
+  border-top:1px solid rgba(213,204,188,.6)}
+.sheet-save button{margin:0;box-shadow:0 6px 18px rgba(180,59,47,.2)}
 .ac-wrap{position:relative}
-.ac-list{position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid var(--line);
-  border-radius:10px;z-index:60;max-height:220px;overflow:auto;box-shadow:0 6px 18px rgba(0,0,0,.12)}
-.ac-item{padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
+.ac-list{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--white);border:1px solid var(--line);
+  border-radius:12px;z-index:60;max-height:220px;overflow:auto;box-shadow:var(--shadow)}
+.ac-item{padding:11px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
 .ac-item:last-child{border-bottom:0}
 .ac-item small{color:var(--muted);margin-left:6px}
-.ac-new{color:var(--brand);font-weight:600}
-.mini-btn{padding:4px 9px;font-size:12px;border-radius:7px;margin:0 0 0 5px}
-.mini-btn.edit{background:#fff;color:var(--brand);border:1px solid var(--brand)}
-.mini-btn.del{background:#fff;color:#9a2f22;border:1px solid #d9a79f}
-.own-badge{display:inline-block;background:#e4f3ec;color:var(--in);font-size:11px;
-  padding:1px 7px;border-radius:6px;margin-left:6px}
-.section-block{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:16px;background:#fff}
-.section-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.section-tag{font-size:11px;padding:2px 9px;border-radius:8px;background:var(--brand-soft);color:var(--brand)}
-.section-tag.ok{background:#e4f3ec;color:var(--in)}
-.import-block{border-left:4px solid var(--brand)}
-.export-block{border-left:4px solid var(--in)}
-.fsel{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15px;color:var(--ink)}
+.ac-new{color:var(--brand);font-weight:700}
+.amount-presets,.choice-chips{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 4px;margin:7px 0 2px;scrollbar-width:none}
+.amount-presets::-webkit-scrollbar,.choice-chips::-webkit-scrollbar{display:none}
+.amount-preset,.choice-chip{width:auto;min-height:36px;padding:6px 13px;margin:0;flex:0 0 auto;border-radius:999px;
+  background:var(--white);color:var(--ink);border:1px solid var(--line-strong);font-size:13px;font-weight:600}
+.amount-preset.on,.choice-chip.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+.choice-action{display:flex;align-items:center;gap:12px;text-align:left;padding:15px;margin:10px 0 0;min-height:76px;border-radius:15px}
+.choice-action.receive{background:var(--in)}
+.choice-action.give{background:var(--brand)}
+.choice-action .quick-icon{background:rgba(255,255,255,.16)}
+.choice-copy{display:flex;flex-direction:column}
+.choice-copy strong{font-size:16px}.choice-copy small{font-size:12px;font-weight:500;opacity:.86}
+#toast{position:fixed;left:50%;bottom:calc(var(--nav-height) + env(safe-area-inset-bottom) + 12px);transform:translate(-50%,12px);
+  z-index:100;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 28px);padding:11px 13px 11px 16px;
+  background:#2d2a26;color:#fff;border-radius:13px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.22);
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast span{min-width:0;flex:1 1 auto}
+#toast button{width:auto;min-height:34px;margin:0;padding:5px 10px;background:rgba(255,255,255,.14);font-size:12px;white-space:nowrap}
+@media (min-width:600px){
+  .quick{grid-template-columns:1fr 1fr}
+  .stats{grid-template-columns:repeat(4,1fr)}
+}
+@media (max-width:599px){
+  .form-row{display:grid;grid-template-columns:1fr;gap:0}
+  .form-row>div:empty{display:none}
+  .section-block{padding:13px}
+  .section-block .card{padding:13px;box-shadow:none}
+  .year-row{grid-template-columns:64px 1fr 1fr}
+}
+@media (min-width:820px){
+  body{padding-bottom:0}
+  .wrap{padding:24px 24px 48px}
+  .tabs{position:sticky;top:12px;bottom:auto;max-width:720px;margin:0 0 18px;padding:6px;border:1px solid var(--line);
+    border-radius:16px;box-shadow:var(--shadow-soft);background:rgba(255,253,248,.9)}
+  .tabs button{min-height:48px;flex-direction:row;gap:7px;font-size:13px}
+  .nav-add-circle{width:28px;height:28px;margin:0;border:0;font-size:20px;box-shadow:none}
+  #toast{bottom:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="row" style="align-items:center;margin-bottom:18px">
-    <div style="flex:1">
-      <h1 style="margin-bottom:4px">人情帐</h1>
-      <div class="sub" style="margin-bottom:0">家庭随礼往来账本</div>
+  <header class="app-header">
+    <div>
+      <div class="eyebrow">家庭往来账本 · <span id="appVersion">v1.1.0</span></div>
+      <h1>人情帐</h1>
+      <p class="sub">把每一次来往，安静地记下来</p>
     </div>
-    <button id="btnSettings" class="ghost small" style="flex:0 0 auto">⚙ 设置</button>
-  </div>
+    <div class="header-actions">
+      <button id="btnAbout" class="about-pill hidden" type="button">关于</button>
+      <button id="btnSettings" class="icon-button hidden" aria-label="打开设置" title="设置">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21h-4v-.09A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3v-4h.09A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3h4v.09A1.7 1.7 0 0 0 15.4 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9c.12.37.33.7.6 1 .3.26.67.4 1.1.4H21v4h-.09A1.7 1.7 0 0 0 19.4 15z"></path></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs hidden" id="mainNav" aria-label="主导航">
+    <button id="tabHome" class="on" type="button" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10M9 20v-6h6v6"></path></svg>
+      <span>概览</span>
+    </button>
+    <button id="tabPersons" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20c.4-4 2.4-6 6-6s5.6 2 6 6M16 5.5a3 3 0 0 1 0 5.8M17 14c2.4.4 3.7 2.2 4 5"></path></svg>
+      <span>亲友</span>
+    </button>
+    <button id="btnQuickAdd" class="nav-add" type="button" aria-label="快速记一笔">
+      <span class="nav-add-circle">＋</span>
+      <span>记一笔</span>
+    </button>
+    <button id="tabEvents" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4M17 3v4M3 10h18M8 14h2M14 14h2M8 17h2"></path></svg>
+      <span>事件</span>
+    </button>
+    <button id="tabMore" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle></svg>
+      <span>更多</span>
+    </button>
+  </nav>
 
   <!-- 登录 -->
   <div id="loginView" class="card">
@@ -112,75 +416,125 @@ th{color:var(--muted);font-weight:500}
 
   <!-- 主界面 -->
   <div id="mainView" class="hidden">
-    <div class="tabs">
-      <button id="tabHome" class="on">概览</button>
-      <button id="tabPersons">亲友往来</button>
-      <button id="tabEvents">事件明细</button>
-      <button id="tabImport">导入导出</button>
-    </div>
-
     <!-- 概览 -->
     <div id="homePane">
-      <div class="quick">
-        <button id="btnOwnEvent" class="q-out"><span class="ico">🎉</span>我家办喜事<br>登记收到的礼金</button>
-        <button id="btnGiveGift" class="q-in"><span class="ico">🧧</span>我去随礼<br>记一笔送出的礼金</button>
+      <div class="quick" aria-label="快速记账">
+        <button id="btnOwnEvent" class="quick-card in-card">
+          <span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4z"></path><path d="M2 7h20v3H2zM12 7v13M12 7c-2.8 0-4.5-1-4.5-2.5S9.2 2 12 7zm0 0c2.8 0 4.5-1 4.5-2.5S14.8 2 12 7z"></path></svg></span>
+          <span class="quick-copy"><strong>我家办事</strong><small>登记收到的礼金</small></span>
+          <span class="quick-arrow">›</span>
+        </button>
+        <button id="btnGiveGift" class="quick-card out-card">
+          <span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V9l7-5 7 5v12"></path><path d="M9 21v-6h6v6M3 21h18"></path></svg></span>
+          <span class="quick-copy"><strong>去别人家</strong><small>记一笔送出的礼金</small></span>
+          <span class="quick-arrow">›</span>
+        </button>
       </div>
       <div id="overviewWrap"></div>
+      <h2>最近记账</h2>
+      <div id="recentWrap"></div>
       <h2>按年份往来</h2>
       <div class="card" id="yearWrap"><div class="hint">加载中...</div></div>
     </div>
 
     <!-- 导入导出 -->
     <div id="importPane" class="hidden">
-      <!-- ===== 上半：导入 ===== -->
-      <div class="section-block import-block">
-        <div class="section-head">
-          <h2 style="margin:0">📤 导入 Excel</h2>
-          <span class="section-tag">历史数据</span>
+      <div class="more-heading">
+        <h2>数据管理</h2>
+        <p>导入、导出和备份恢复各自独立，按当前任务逐步完成。</p>
+      </div>
+      <div class="segmented" role="tablist" aria-label="数据管理">
+        <button id="dataTabImport" type="button" class="on" role="tab" aria-selected="true">导入数据</button>
+        <button id="dataTabExport" type="button" role="tab" aria-selected="false">导出数据</button>
+        <button id="dataTabBackup" type="button" role="tab" aria-selected="false">备份恢复</button>
+      </div>
+
+      <!-- ===== 导入 ===== -->
+      <div id="dataImportSection" class="section-block import-block">
+        <div class="wizard-progress" id="importStepper" aria-label="导入进度">
+          <div class="wizard-step on" data-step="1"><span>1</span><small>选文件</small></div>
+          <div class="wizard-step" data-step="2"><span>2</span><small>核记录</small></div>
+          <div class="wizard-step" data-step="3"><span>3</span><small>看疑点</small></div>
+          <div class="wizard-step" data-step="4"><span>4</span><small>确认入库</small></div>
         </div>
-        <div class="danger">
-          重要：这里只做预览和审核。真实数据在你点击「确认入库」之前不会写入数据库。
-        </div>
-        <div class="card">
-          <label>选择 Excel 文件（.xls / .xlsx）</label>
-          <input id="xlsFile" type="file" accept=".xls,.xlsx">
-          <button id="previewBtn" class="ghost">上传并预览</button>
-        </div>
+
+        <section id="importStep1" class="import-step">
+          <div class="step-heading"><span>第 1 步</span><h3>选择历史账本</h3><p>支持老式 `.xls` 和本程序导出的 `.xlsx`。</p></div>
+          <div class="upload-box">
+            <label for="xlsFile">选择 Excel 文件</label>
+            <input id="xlsFile" type="file" accept=".xls,.xlsx">
+            <div id="importFileName" class="file-name">还没有选择文件</div>
+            <button id="previewBtn" class="ghost" type="button">上传并预览</button>
+          </div>
+          <p class="hint">上传后只做预览，不会立即修改账本。</p>
+        </section>
 
         <div id="previewResult" class="hidden">
-          <h2>第 2 步：核对统计</h2>
-          <div class="stats">
-            <div class="stat"><div class="n" id="sRows">-</div><div class="l">记录总数</div></div>
-            <div class="stat"><div class="n" id="sHouse">待建户</div><div class="l">自动统计</div></div>
-            <div class="stat"><div class="n out" id="sOut">-</div><div class="l">送出合计</div></div>
-            <div class="stat"><div class="n in" id="sIn">-</div><div class="l">收到合计</div></div>
-          </div>
-          <div id="sheetTableWrap" class="card" style="margin-top:12px"></div>
+          <section id="importStep2" class="import-step">
+            <div class="step-heading"><span>第 2 步</span><h3>核对记录</h3><p>先确认总数和金额，再处理姓名疑点。</p></div>
+            <div id="importDuplicateNotice"></div>
+            <div class="stats">
+              <div class="stat"><div class="n" id="sRows">-</div><div class="l">记录总数</div></div>
+              <div class="stat"><div class="n" id="sDup">0</div><div class="l">与现有相同</div></div>
+              <div class="stat"><div class="n out" id="sOut">-</div><div class="l">送出合计</div></div>
+              <div class="stat"><div class="n in" id="sIn">-</div><div class="l">收到合计</div></div>
+            </div>
+            <div id="sheetTableWrap" class="card" style="margin-top:12px"></div>
+            <div class="wizard-actions">
+              <button id="importBack1" type="button" class="ghost">重新选择</button>
+              <button id="importNext2" type="button">下一步：处理疑点</button>
+            </div>
+          </section>
 
-          <h2>第 3 步：审核音同字不同的姓名</h2>
-          <div class="notice">
-            下面这些姓名读音相同但写法不同。默认各自独立成户。
-            如果你认为是同一个人，点选属于同一人的名字（可多选，选中的会归并到第一个名字那户）。
-            礼金记录始终独立保留，不会合并金额。
-          </div>
-          <div id="similarGroups"></div>
+          <section id="importStep3" class="import-step hidden">
+            <div class="step-heading"><span>第 3 步</span><h3>处理疑点</h3><p>姓名是否同户由你决定，系统不会自动合并。</p></div>
+            <div class="notice">读音相同但写法不同时，默认各自独立成户。若确认是同一户，可以点选两个或多个名字，它们会归到第一个被选中的名字。</div>
+            <div id="similarGroups"></div>
+            <details class="filter-details" id="importWarningsDetail">
+              <summary>查看数据清洗提示 <span id="importWarningCount"></span></summary>
+              <div id="importWarnings" class="warning-list"></div>
+            </details>
+            <div class="wizard-actions">
+              <button id="importBack2" type="button" class="ghost">返回核对</button>
+              <button id="importNext3" type="button">下一步：确认入库</button>
+            </div>
+          </section>
 
-          <h2>第 4 步：确认</h2>
-          <div id="importNotice"></div>
-          <button id="commitBtn">确认入库（将写入数据库并自动备份）</button>
+          <section id="importStep4" class="import-step hidden">
+            <div class="step-heading"><span>第 4 步</span><h3>确认入库</h3><p>确认后将自动备份当前账本，再写入新记录。</p></div>
+            <div id="importNotice"></div>
+            <label class="check-row" id="skipDuplicatesRow">
+              <input id="skipDuplicates" type="checkbox" checked>
+              <span><strong>跳过与现有账本完全相同的记录</strong><small id="skipDuplicatesHint">重复项目不会再次写入。</small></span>
+            </label>
+            <div class="wizard-actions">
+              <button id="importBack3" type="button" class="ghost">返回疑点</button>
+              <button id="commitBtn" type="button">确认入库并备份</button>
+            </div>
+          </section>
+        </div>
+
+        <div id="importDone" class="done-state hidden">
+          <div class="state-icon">✓</div>
+          <h3>本次导入已完成</h3>
+          <p id="importDoneText"></p>
+          <div class="done-actions">
+            <button id="importAgainBtn" type="button" class="ghost">继续导入</button>
+            <button id="importOverviewBtn" type="button">查看概览</button>
+          </div>
         </div>
       </div>
 
-      <!-- ===== 下半：导出 ===== -->
-      <div class="section-block export-block">
+      <!-- ===== 导出 ===== -->
+      <div id="dataExportSection" class="section-block export-block hidden">
         <div class="section-head">
-          <h2 style="margin:0">📥 导出 Excel</h2>
+          <h2>导出 Excel</h2>
           <span class="section-tag ok">可筛选</span>
         </div>
-        <div class="hint" style="margin-bottom:12px">设置筛选条件后导出，四个工作表（明细/亲友/事件/汇总）都会按筛选结果生成。留空即导出全部。</div>
+        <div class="hint" style="margin-bottom:12px">常用条件放在前面，其余条件收在“更多筛选”。四个工作表都会按相同条件生成。</div>
 
         <div class="card">
-          <div class="row">
+          <div class="row form-row">
             <div>
               <label>姓名（对方户名，输入即搜索）</label>
               <div class="ac-wrap">
@@ -190,66 +544,85 @@ th{color:var(--muted);font-weight:500}
               </div>
             </div>
             <div>
-              <label>事件（酒席名称）</label>
-              <input id="exEvent" type="text" placeholder="如 接媳妇">
-            </div>
-          </div>
-
-          <div class="row">
-            <div>
               <label>场合（方向）</label>
               <select id="exDirection" class="fsel">
                 <option value="">全部</option>
-                <option value="in">我家办喜事 · 收到礼金</option>
-                <option value="out">别人家喜事 · 我送出</option>
+                <option value="in">我家办事 · 收到礼金</option>
+                <option value="out">别人家办事 · 我送出</option>
               </select>
             </div>
             <div>
-              <label>事件类型</label>
-              <select id="exType" class="fsel">
+              <label>日期范围</label>
+              <select id="exDateQuick" class="fsel">
                 <option value="">全部</option>
-                <option>婚嫁</option><option>寿宴</option><option>满月</option>
-                <option>丧事</option><option>升学</option><option>乔迁</option><option>其他</option>
+                <option value="this_year">今年</option>
+                <option value="last_year">去年</option>
+                <option value="custom">自定义日期</option>
               </select>
             </div>
           </div>
 
-          <div class="row">
-            <div>
-              <label>起始日期</label><input id="exDateFrom" type="date">
+          <details class="filter-details">
+            <summary>更多筛选</summary>
+            <div class="filter-body">
+              <label>事件（办事名称）</label>
+              <input id="exEvent" type="text" placeholder="如 接媳妇">
+              <div class="row form-row">
+                <div>
+                  <label>事件类型</label>
+                  <select id="exType" class="fsel">
+                    <option value="">全部</option>
+                    <option>婚嫁</option><option>寿宴</option><option>满月</option>
+                    <option>丧事</option><option>升学</option><option>乔迁</option><option>其他</option>
+                  </select>
+                </div>
+                <div>
+                  <label>来源</label>
+                  <select id="exSource" class="fsel">
+                    <option value="">全部</option>
+                    <option value="xls">历史 Excel</option>
+                    <option value="manual">日常记账</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row form-row">
+                <div>
+                  <label>起始日期</label><input id="exDateFrom" type="date">
+                </div>
+                <div>
+                  <label>结束日期</label><input id="exDateTo" type="date">
+                </div>
+              </div>
+              <div class="row form-row">
+                <div>
+                  <label>最小金额（含茶钱）</label><input id="exAmtMin" type="text" inputmode="numeric" placeholder="不限">
+                </div>
+                <div>
+                  <label>最大金额（含茶钱）</label><input id="exAmtMax" type="text" inputmode="numeric" placeholder="不限">
+                </div>
+              </div>
             </div>
-            <div>
-              <label>结束日期</label><input id="exDateTo" type="date">
-            </div>
-          </div>
+          </details>
 
-          <div class="row">
-            <div>
-              <label>最小金额（含茶钱）</label><input id="exAmtMin" type="text" inputmode="numeric" placeholder="不限">
-            </div>
-            <div>
-              <label>最大金额（含茶钱）</label><input id="exAmtMax" type="text" inputmode="numeric" placeholder="不限">
-            </div>
+          <div id="exStat" class="export-stat">正在统计匹配记录…</div>
+          <div class="wizard-actions export-actions">
+            <button id="exResetBtn" type="button" class="ghost">清空条件</button>
+            <button id="exExportBtn" type="button">导出 Excel</button>
           </div>
-
-          <div class="row">
-            <div>
-              <label>来源</label>
-              <select id="exSource" class="fsel">
-                <option value="">全部</option>
-                <option value="xls">历史 Excel</option>
-                <option value="manual">日常记账</option>
-              </select>
-            </div>
-            <div></div>
-          </div>
-
-          <div class="row" style="align-items:center;margin-top:14px">
-            <button id="exStatBtn" class="ghost small" style="flex:0 0 auto">统计匹配</button>
-            <button id="exExportBtn" style="flex:1;margin:0">导出 Excel</button>
-          </div>
-          <div id="exStat" class="hint" style="margin-top:10px"></div>
         </div>
+      </div>
+
+      <!-- ===== 备份与恢复 ===== -->
+      <div id="dataBackupSection" class="section-block hidden">
+        <div class="section-head">
+          <h2>备份与恢复</h2>
+          <span class="section-tag ok">本机安全</span>
+        </div>
+        <div class="hint" style="margin-bottom:12px">自动备份按 30 天清理；主动创建的备份会长期保留，直到你自行删除。</div>
+        <div id="backupStatus"></div>
+        <div class="single-action"><button id="manualBackupBtn" type="button">立即创建手动备份</button></div>
+        <h3 style="margin:20px 2px 10px;font-size:16px">可用备份</h3>
+        <div id="backupListWrap"></div>
       </div>
     </div>
 
@@ -259,13 +632,13 @@ th{color:var(--muted);font-weight:500}
         <label>搜索亲友姓名</label>
         <input id="personSearch" type="text" placeholder="输入姓名筛选">
         <label>排序</label>
-        <select id="personSort" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15px;color:var(--ink)">
-          <option value="net_desc">净额：对方欠我家最多（我送出多）</option>
-          <option value="net_asc">净额：我家欠对方最多（对方送来多）</option>
+        <select id="personSort" class="fsel">
+          <option value="net_desc">我家累计多送：从多到少</option>
+          <option value="net_asc">亲友累计多送：从多到少</option>
           <option value="count">往来笔数最多</option>
           <option value="name">按姓名</option>
         </select>
-        <div class="hint" style="margin-top:8px">净额 = 我送出 − 对方送来。为正=对方家累计欠我家人情；为负=我家欠对方。</div>
+        <div class="hint" style="margin-top:8px">按“我家送出 − 收到的礼金”比较，只作往来参考，不表示谁欠谁。</div>
       </div>
       <div id="personsWrap"></div>
       <div id="personDetailWrap" class="hidden"></div>
@@ -273,6 +646,11 @@ th{color:var(--muted);font-weight:500}
 
     <!-- 事件明细 -->
     <div id="eventsPane" class="hidden">
+      <div class="filter-chips" id="eventFilters" aria-label="筛选事件">
+        <button type="button" class="filter-chip on" data-event-filter="all">全部办事</button>
+        <button type="button" class="filter-chip" data-event-filter="own">我家办事</button>
+        <button type="button" class="filter-chip" data-event-filter="others">别人家</button>
+      </div>
       <div id="eventsWrap"></div>
       <div id="eventDetailWrap" class="hidden"></div>
     </div>
@@ -281,10 +659,10 @@ th{color:var(--muted);font-weight:500}
 
 <!-- 记账抽屉 -->
 <div id="sheetOverlay" class="overlay hidden" onclick="if(event.target===this)closeSheet()">
-  <div class="sheet">
-    <div class="row" style="align-items:center">
-      <h2 id="sheetTitle" style="margin:0">记一笔</h2>
-      <button class="ghost small" style="flex:0 0 auto" onclick="closeSheet()">关闭</button>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <h2 id="sheetTitle">记一笔</h2>
+      <button class="ghost small" type="button" onclick="closeSheet()">关闭</button>
     </div>
     <div id="sheetBody"></div>
   </div>
@@ -296,93 +674,368 @@ const $ = id => document.getElementById(id);
 let previewToken = null;
 let previewData = null;
 
-function toast(msg){
-  const t=$('toast'); t.textContent=msg; t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'), 2200);
+let toastTimer = null;
+function hideToast(){
+  clearTimeout(toastTimer);
+  $('toast').classList.remove('show');
+}
+function toast(msg, actions=[]){
+  const t=$('toast');
+  t.replaceChildren();
+  const text=document.createElement('span');
+  text.textContent=msg;
+  t.appendChild(text);
+  for(const action of actions.slice(0,2)){
+    const btn=document.createElement('button');
+    btn.type='button'; btn.textContent=action.label;
+    btn.onclick=()=>{ t.classList.remove('show'); action.onClick(); };
+    t.appendChild(btn);
+  }
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'), actions.length?4200:2400);
 }
 async function api(url, opts){
-  const r = await fetch(url, opts);
-  return r.json();
+  let r;
+  try{
+    r=await fetch(url, opts);
+  }catch(_){
+    throw new Error('连接不到账本程序，请确认程序仍在运行');
+  }
+  let d={};
+  try{ d=await r.json(); }catch(_){}
+  if(r.status===401 && !url.startsWith('/api/login')){
+    const err=new Error(d.msg||'登录已过期，请重新登录');
+    err.handled=true;
+    if($('mainView') && !$('mainView').classList.contains('hidden')){
+      backToLogin(); toast(err.message);
+    }
+    throw err;
+  }
+  if(!r.ok && !d.msg) throw new Error('操作没有成功，请稍后再试');
+  return d;
 }
-function fmt(n){ return (n||0).toLocaleString('zh-CN'); }
+function fmt(n){ return (Number(n)||0).toLocaleString('zh-CN'); }
+function fmtMoney(n){ return '¥'+fmt(Math.abs(Number(n)||0)); }
+function loadingBlock(text='正在加载…'){
+  return `<div class="loading-state"><span class="spinner"></span><span>${esc(text)}</span></div>`;
+}
+function errorBlock(message, retryName){
+  return `<div class="error-state"><strong>暂时没有加载出来</strong><p>${esc(message||'请稍后再试')}</p>`+
+    `<button type="button" class="ghost" onclick="${retryName}">重新加载</button></div>`;
+}
+function moneyValue(id){
+  const raw=$(id).value.trim();
+  if(!raw) return 0;
+  if(!/^\d+$/.test(raw)) throw new Error('金额请填写整数，不要带文字或小数点');
+  const value=Number(raw);
+  if(!Number.isSafeInteger(value) || value<0) throw new Error('金额填写不正确');
+  return value;
+}
+function amountPicker(targetId){
+  return `<div class="amount-presets" aria-label="常用金额">`+
+    [100,200,500,1000,2000].map(v=>`<button type="button" class="amount-preset" data-target="${targetId}" data-amount="${v}">${v}</button>`).join('')+
+    `</div>`;
+}
+function bindAmountPresets(){
+  document.querySelectorAll('.amount-preset').forEach(btn=>{
+    btn.onclick=()=>{
+      const input=$(btn.dataset.target);
+      input.value=btn.dataset.amount;
+      document.querySelectorAll(`.amount-preset[data-target="${btn.dataset.target}"]`).forEach(x=>x.classList.toggle('on',x===btn));
+      input.focus();
+    };
+  });
+}
+function bindChoiceChips(targetId){
+  document.querySelectorAll(`.choice-chip[data-target="${targetId}"]`).forEach(btn=>{
+    btn.onclick=()=>{
+      $(targetId).value=btn.dataset.value;
+      document.querySelectorAll(`.choice-chip[data-target="${targetId}"]`).forEach(x=>x.classList.toggle('on',x===btn));
+    };
+  });
+}
+function netPhrase(net){
+  if(net>0) return `我家累计多送 ${fmtMoney(net)}`;
+  if(net<0) return `亲友累计多送我家 ${fmtMoney(net)}`;
+  return '两边累计基本持平';
+}
+function applySeniorMode(enabled){
+  document.documentElement.classList.toggle('senior',Boolean(enabled));
+  try{ localStorage.setItem('rq_senior_mode',enabled?'1':'0'); }catch(_){}
+}
+try{ applySeniorMode(localStorage.getItem('rq_senior_mode')==='1'); }catch(_){}
+
+function showDefaultPasswordReminder(){
+  openSheet('建议先修改初始密码', `
+    <div class="impact-card">
+      <h3>当前仍在使用初始密码</h3>
+      <p>同一 WiFi 下的手机可以访问这个账本。建议现在设置一个只有家人知道的新密码；也可以先不改，继续使用。</p>
+    </div>
+    <div class="backup-note"><span>✓</span><span>修改密码后，当前设备会退出，需要用新密码重新登录一次。</span></div>
+    <div class="confirm-actions">
+      <button id="defaultPwLater" type="button" class="ghost">先不修改，进入账本</button>
+      <button id="defaultPwChange" type="button">现在设置新密码</button>
+    </div>`);
+  $('defaultPwLater').onclick=closeSheet;
+  $('defaultPwChange').onclick=()=>{
+    $('btnSettings').click();
+    if($('pwOld')) $('pwOld').focus();
+  };
+}
+let aboutInfo=null;
+async function loadAboutInfo(force=false){
+  if(aboutInfo && !force) return aboutInfo;
+  const info=await api('/api/about');
+  aboutInfo=info;
+  $('appVersion').textContent='v'+(info.version||'1.1.0');
+  return info;
+}
+async function openAboutSheet(){
+  openSheet('关于人情帐', loadingBlock('正在读取关于信息…'));
+  try{
+    const info=await loadAboutInfo(true);
+    const homepage=/^https?:\/\//.test(info.homepage||'')?info.homepage:'#';
+    openSheet('关于人情帐', `
+      <div class="about-hero">
+        <img src="/static/icon.svg" alt="人情帐图标">
+        <div>
+          <h3>${esc(info.name)}</h3>
+          <p>${esc(info.intro)}</p>
+          <span class="version-badge">v${esc(info.version)} · ${esc(info.release_date)}</span>
+        </div>
+      </div>
+      <div class="about-box">
+        <h3>数据与隐私</h3>
+        <ul class="privacy-list">${info.privacy.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+      </div>
+      <div class="about-box">
+        <h3>关于开发者</h3>
+        <div class="about-rows">
+          <div class="about-row"><span>开发者</span><strong>${esc(info.developer)}</strong></div>
+          <div class="about-row"><span>邮箱</span><a href="mailto:${esc(info.email)}">${esc(info.email)}</a></div>
+          <div class="about-row"><span>QQ</span><strong>${esc(info.qq)}</strong></div>
+          <div class="about-row"><span>项目主页</span><a href="${esc(homepage)}" target="_blank" rel="noopener">GitHub 仓库</a></div>
+        </div>
+      </div>
+      <div class="about-box">
+        <h3>v${esc(info.version)} 更新记录</h3>
+        <ul class="about-updates">${info.changelog.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+      </div>
+      <div class="support-box">
+        <h3>支持后续维护</h3>
+        <p>如果这个账本对你有帮助，可以自愿通过微信支持后续维护。是否支持都不影响记账、导入导出和备份恢复。</p>
+        <button id="showWechatQr" type="button" class="ghost">查看微信收款码</button>
+        <div id="wechatQrWrap" class="wechat-qr hidden">
+          <img src="${esc(info.support_qr)}" alt="爱星仔微信收款码">
+          <span>${esc(info.support_channel)}支持 · 爱星仔</span>
+        </div>
+      </div>
+      <div class="about-license">${esc(info.license)}</div>`);
+    $('showWechatQr').onclick=()=>{
+      const wrap=$('wechatQrWrap');
+      wrap.classList.toggle('hidden');
+      const open=!wrap.classList.contains('hidden');
+      $('showWechatQr').textContent=open?'收起微信收款码':'查看微信收款码';
+      if(open) wrap.scrollIntoView({behavior:'smooth',block:'center'});
+    };
+  }catch(e){
+    if(!e.handled) openSheet('关于人情帐',errorBlock(e.message,'openAboutSheet()'));
+  }
+}
+function enterApp(user, remindDefault=false){
+  $('loginView').classList.add('hidden');
+  $('mainView').classList.remove('hidden');
+  $('mainNav').classList.remove('hidden');
+  $('btnAbout').classList.remove('hidden');
+  $('btnSettings').classList.remove('hidden');
+  loadAboutInfo().catch(()=>{});
+  switchTab('Home'); loadOverview();
+  if(remindDefault && user && user.password_is_default) showDefaultPasswordReminder();
+}
+$('btnAbout').onclick=openAboutSheet;
 
 $('lgBtn').onclick = async ()=>{
-  const d = await api('/api/login', {method:'POST', headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({username:$('lgUser').value, password:$('lgPass').value})});
-  if(d.ok){ $('loginView').classList.add('hidden'); $('mainView').classList.remove('hidden'); loadOverview(); }
-  else toast(d.msg||'登录失败');
+  const btn=$('lgBtn'); btn.disabled=true; btn.textContent='登录中...';
+  try{
+    const d = await api('/api/login', {method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username:$('lgUser').value, password:$('lgPass').value})});
+    if(d.ok) enterApp(d.user,true);
+    else toast(d.msg||'账号或密码不正确');
+  }catch(e){ toast(e.message||'登录失败'); }
+  finally{ btn.disabled=false; btn.textContent='登录'; }
 };
 
 function switchTab(name){
-  ['Home','Persons','Events','Import'].forEach(n=>{
-    $('tab'+n).classList.toggle('on', n===name);
-    $(n.toLowerCase()+'Pane').classList.toggle('hidden', n!==name);
+  hideToast();
+  const tabs={Home:'tabHome',Persons:'tabPersons',Events:'tabEvents',More:'tabMore'};
+  const panes={Home:'homePane',Persons:'personsPane',Events:'eventsPane',More:'importPane'};
+  Object.keys(tabs).forEach(n=>{
+    const active=n===name;
+    $(tabs[n]).classList.toggle('on',active);
+    if(active) $(tabs[n]).setAttribute('aria-current','page'); else $(tabs[n]).removeAttribute('aria-current');
+    $(panes[n]).classList.toggle('hidden',!active);
   });
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 $('tabHome').onclick = ()=>{ switchTab('Home'); loadOverview(); };
 $('tabPersons').onclick = ()=>{ switchTab('Persons'); loadPersons(); };
 $('tabEvents').onclick = ()=>{ switchTab('Events'); loadEvents(); };
-$('tabImport').onclick = ()=>{ switchTab('Import'); };
+$('tabMore').onclick = ()=>{ switchTab('More'); };
+$('btnQuickAdd').onclick = ()=>{
+  openSheet('快速记一笔', `
+    <div class="card">
+      <button id="qaReceive" type="button" class="choice-action receive">
+        <span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4z"></path><path d="M2 7h20v3H2zM12 7v13"></path></svg></span>
+        <span class="choice-copy"><strong>我家办事</strong><small>登记收到的礼金</small></span>
+      </button>
+      <button id="qaGive" type="button" class="choice-action give">
+        <span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V9l7-5 7 5v12"></path><path d="M9 21v-6h6v6M3 21h18"></path></svg></span>
+        <span class="choice-copy"><strong>去别人家</strong><small>记一笔送出的礼金</small></span>
+      </button>
+    </div>`);
+  $('qaReceive').onclick=()=>{ closeSheet(); $('btnOwnEvent').click(); };
+  $('qaGive').onclick=()=>{ closeSheet(); $('btnGiveGift').click(); };
+};
+
+$('dataTabImport').onclick=()=>setDataMode('import');
+$('dataTabExport').onclick=()=>setDataMode('export');
+$('dataTabBackup').onclick=()=>setDataMode('backup');
+function setDataMode(mode){
+  hideToast();
+  const tabs={import:['dataTabImport','dataImportSection'],export:['dataTabExport','dataExportSection'],backup:['dataTabBackup','dataBackupSection']};
+  Object.entries(tabs).forEach(([name,[tabId,sectionId]])=>{
+    const active=name===mode;
+    $(tabId).classList.toggle('on',active);
+    $(tabId).setAttribute('aria-selected',String(active));
+    $(sectionId).classList.toggle('hidden',!active);
+  });
+  if(mode==='export') updateExportStat();
+  if(mode==='backup') loadBackupCenter();
+}
+
+function setImportStep(step){
+  const previewing=step>=2 && step<=4;
+  $('importStep1').classList.toggle('hidden',previewing);
+  $('previewResult').classList.toggle('hidden',!previewing);
+  $('importDone').classList.add('hidden');
+  if(previewing){
+    $('importStep2').classList.toggle('hidden',step!==2);
+    $('importStep3').classList.toggle('hidden',step!==3);
+    $('importStep4').classList.toggle('hidden',step!==4);
+  }
+  document.querySelectorAll('#importStepper .wizard-step').forEach(el=>{
+    const n=Number(el.dataset.step);
+    el.classList.toggle('on',n===step);
+    el.classList.toggle('done',n<step);
+  });
+  $('importStepper').classList.remove('hidden');
+}
+
+function resetImportWizard(clearFile=false){
+  previewToken=null; previewData=null;
+  if(clearFile) $('xlsFile').value='';
+  $('previewResult').classList.add('hidden');
+  $('importDone').classList.add('hidden');
+  $('importStep1').classList.remove('hidden');
+  setImportStep(1);
+}
+
+$('xlsFile').onchange=()=>{
+  const f=$('xlsFile').files[0];
+  $('importFileName').textContent=f ? `${f.name} · ${(f.size/1024).toFixed(1)} KB` : '还没有选择文件';
+};
+$('importBack1').onclick=()=>resetImportWizard();
+$('importBack2').onclick=()=>setImportStep(2);
+$('importBack3').onclick=()=>setImportStep(3);
+$('importNext2').onclick=()=>setImportStep(3);
+$('importNext3').onclick=()=>{ updateImportNotice(); setImportStep(4); };
+$('skipDuplicates').onchange=updateImportNotice;
+$('importAgainBtn').onclick=()=>resetImportWizard(true);
+$('importOverviewBtn').onclick=()=>{ switchTab('Home'); loadOverview(); };
 
 $('previewBtn').onclick = async ()=>{
   const f = $('xlsFile').files[0];
   if(!f){ toast('请先选择 Excel 文件'); return; }
   $('previewBtn').disabled = true; $('previewBtn').textContent = '解析中...';
-  const fd = new FormData(); fd.append('file', f);
-  const d = await api('/api/import/preview', {method:'POST', body:fd});
-  $('previewBtn').disabled = false; $('previewBtn').textContent = '上传并预览';
-  if(!d.ok){ toast(d.msg||'预览失败'); return; }
-  previewToken = d.token; previewData = d;
-  renderPreview(d);
+  try{
+    const fd = new FormData(); fd.append('file', f);
+    const d = await api('/api/import/preview', {method:'POST', body:fd});
+    if(!d.ok){ toast(d.msg||'预览失败'); return; }
+    previewToken = d.token; previewData = d;
+    renderPreview(d);
+  }catch(e){ toast(e.message||'预览失败'); }
+  finally{
+    $('previewBtn').disabled = false;
+    $('previewBtn').textContent = '上传并预览';
+  }
 };
 
+function updateImportNotice(){
+  if(!previewData) return;
+  const d=previewData;
+  const duplicate=Math.min(Number(d.duplicate_rows)||0,d.total_gifts);
+  const skip=$('skipDuplicates').checked;
+  const willWrite=Math.max(0,d.total_gifts-(skip?duplicate:0));
+  const existing=d.existing_count||0;
+  const duplicateAction=duplicate
+    ? (skip?`跳过 ${fmt(duplicate)} 笔重复记录`:'重复记录也会再次追加')
+    : '没有发现重复记录';
+  $('importNotice').innerHTML=`
+    <div class="notice"><b>本次将写入 ${fmt(willWrite)} 笔礼金</b>，${duplicateAction}。<br>
+    当前账本已有 ${fmt(existing)} 笔，写入前会自动备份，不会清空原数据。</div>`;
+}
+
 function renderPreview(d){
-  $('previewResult').classList.remove('hidden');
   $('sRows').textContent = fmt(d.total_gifts);
   $('sOut').textContent = fmt(d.total_out);
   $('sIn').textContent = fmt(d.total_in);
-  let sh = '<table><tr><th>工作表</th><th>记录</th><th>送出</th><th>收到</th></tr>';
+  $('sDup').textContent = fmt(d.duplicate_rows||0);
+
+  const batch=d.duplicate_import;
+  const rowDup=Number(d.duplicate_rows)||0;
+  if(batch){
+    $('importDuplicateNotice').innerHTML=`<div class="notice"><b>这份数据以前导入过。</b>
+      ${esc(batch.imported_at)} 已写入 ${fmt(batch.gift_count)} 笔${batch.filename?`（${esc(batch.filename)}）`:''}。
+      默认会跳过重复记录，只有取消勾选后才会再次追加。</div>`;
+  }else if(rowDup>0){
+    $('importDuplicateNotice').innerHTML=`<div class="notice"><b>发现 ${fmt(rowDup)} 笔与现有账本完全相同。</b>
+      默认不会重复写入；确实需要再记一遍时，可在最后一步取消跳过。</div>`;
+  }else{
+    $('importDuplicateNotice').innerHTML='<div class="backup-note">没有发现与现有账本完全相同的记录。</div>';
+  }
+  $('skipDuplicatesHint').textContent=rowDup>0
+    ? `当前发现 ${fmt(rowDup)} 笔相同记录，取消勾选会再次写入。`
+    : '当前没有发现重复记录；保留勾选可防止后续误追加。';
+  $('skipDuplicates').checked=true;
+
+  let sh = '<div class="table-wrap"><table><tr><th>工作表</th><th>记录</th><th>送出</th><th>收到</th></tr>';
   for(const [name,v] of Object.entries(d.sheet_stats)){
-    sh += `<tr><td>${name}</td><td>${v.rows}</td><td class="out">${fmt(v.out)}</td><td class="in">${fmt(v.in)}</td></tr>`;
+    sh += `<tr><td>${esc(name)}</td><td>${fmt(v.rows)}</td><td class="out">${fmt(v.out)}</td><td class="in">${fmt(v.in)}</td></tr>`;
   }
-  sh += '</table>';
-  if(d.warnings.length){
-    sh += `<div class="hint">数据清洗 ${d.warnings.length} 处（错拼日期、缺日、空行等已自动处理），样例：` +
-          d.warnings.slice(0,5).map(x=>x).join('；') + '</div>';
-  }
-  $('sheetTableWrap').innerHTML = sh;
+  $('sheetTableWrap').innerHTML=sh+'</table></div>';
+
+  $('importWarningCount').textContent=d.warnings.length ? `（${d.warnings.length} 条）` : '（没有）';
+  $('importWarnings').innerHTML=d.warnings.length
+    ? d.warnings.map(x=>`<div>· ${esc(x)}</div>`).join('')
+    : '<div>没有需要留意的数据清洗项目。</div>';
 
   const g = $('similarGroups');
-  if(!d.similar_names.length){ g.innerHTML = '<div class="hint">未发现音同字不同的姓名</div>'; }
+  if(!d.similar_names.length){ g.innerHTML = '<div class="hint">未发现音同字不同的姓名。</div>'; }
   else{
     g.innerHTML = d.similar_names.map((grp,i)=>{
-      const names = grp.names.map(nm=>`<span class="nm" data-g="${i}" data-n="${nm}">${nm}<small>${grp.counts[nm]}笔</small></span>`).join('');
-      return `<div class="grp"><div>第 ${i+1} 组 <span class="py">（${grp.pinyin}）</span></div><div class="names">${names}</div></div>`;
+      const names = grp.names.map(nm=>`<span class="nm" data-g="${i}" data-n="${esc(nm)}">${esc(nm)}<small>${fmt(grp.counts[nm])}笔</small></span>`).join('');
+      return `<div class="grp"><div>第 ${i+1} 组 <span class="py">（${esc(grp.pinyin)}）</span></div><div class="names">${names}</div></div>`;
     }).join('');
   }
-  document.querySelectorAll('.nm').forEach(el=>{
-    el.onclick = ()=>{ el.classList.toggle('sel'); };
-  });
-
-  const nt = $('importNotice');
-  const exist = d.existing_count || 0;
-  if(exist > 0){
-    nt.innerHTML = '<div class="notice">数据库中已有 <b>'+fmt(exist)+'</b> 笔记录。'+
-      '确认入库会在这 <b>'+fmt(exist)+'</b> 笔后面<b>追加</b>本次的 '+fmt(d.total_gifts)+' 笔，'+
-      '<b>不会删除或覆盖原有数据</b>（入库前仍会自动备份）。'+
-      '若这两份是同一批数据，追加后会出现重复记录，请确认后再继续。</div>';
-  } else {
-    nt.innerHTML = `<div class="notice">确认后将建立户与事件，写入 ${fmt(d.total_gifts)} 条礼金记录，并先自动备份数据库。</div>`;
-  }
+  document.querySelectorAll('.nm').forEach(el=>el.onclick=()=>el.classList.toggle('sel'));
+  updateImportNotice();
   $('commitBtn').disabled = false;
+  setImportStep(2);
 }
 
 $('commitBtn').onclick = async ()=>{
   if(!previewToken){ toast('请先上传预览'); return; }
-  const exist = (previewData && previewData.existing_count) || 0;
-  if(exist > 0){
-    if(!confirm(`库中已有 ${fmt(exist)} 笔记录。\n\n本次会把预览的 ${fmt(previewData.total_gifts)} 笔追加到现有数据后面，不会删除或清空原数据。\n\n如果这两份是同一批数据，追加后会出现重复。确定继续入库吗？`)) return;
-  }
   const mergeMap = {};
   document.querySelectorAll('.grp').forEach(grp=>{
     const sels = grp.querySelectorAll('.nm.sel');
@@ -391,46 +1044,109 @@ $('commitBtn').onclick = async ()=>{
       sels.forEach((el,idx)=>{ if(idx>0) mergeMap[el.dataset.n]=target; });
     }
   });
-  $('commitBtn').disabled = true; $('commitBtn').textContent='入库中...';
-  const d = await api('/api/import/commit', {method:'POST', headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({token:previewToken, merge_map:mergeMap})});
-  $('commitBtn').textContent='确认入库（将写入数据库并自动备份）';
-  if(!d.ok){ toast(d.msg||'入库失败'); $('commitBtn').disabled=false; return; }
-  toast(`入库完成：${d.gifts} 条记录`);
-  $('previewResult').classList.add('hidden');
+  const btn=$('commitBtn');
+  btn.disabled = true; btn.textContent='入库中...';
+  try{
+    const d = await api('/api/import/commit', {method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        token:previewToken,
+        merge_map:mergeMap,
+        skip_duplicates:$('skipDuplicates').checked
+      })});
+    if(!d.ok) throw new Error(d.msg||'入库失败');
+    $('previewResult').classList.add('hidden');
+    $('importStepper').classList.add('hidden');
+    $('importDone').classList.remove('hidden');
+    $('importDoneText').textContent=`新增 ${fmt(d.gifts)} 笔礼金、${fmt(d.events)} 场事件；`+
+      `${d.skipped_duplicates?`跳过 ${fmt(d.skipped_duplicates)} 笔重复记录；`:''}写入前已自动备份。`;
+    toast('导入完成', [
+      {label:'查看概览', onClick:()=>{ switchTab('Home'); loadOverview(); }}
+    ]);
+    previewToken=null;
+  }catch(e){ toast(e.message||'入库失败'); }
+  finally{
+    btn.disabled=false;
+    btn.textContent='确认入库并备份';
+  }
 };
 
 // ---------- 功能③：查询与统计 ----------
 let allPersons = [];
+let recentRecords = [];
 
 async function loadOverview(){
-  const d = await api('/api/overview');
-  if(d.ok===false) return;
-  const netColor = d.net>0?'in':(d.net<0?'out':'');
-  $('overviewWrap').innerHTML =
-    '<div class="stats">'+
-    `<div class="stat"><div class="n out">${fmt(d.out_amount)}</div><div class="l">我送出 · ${d.out_count}笔</div></div>`+
-    `<div class="stat"><div class="n in">${fmt(d.in_amount)}</div><div class="l">收到 · ${d.in_count}笔</div></div>`+
-    `<div class="stat"><div class="n">${d.households}</div><div class="l">亲友户数</div></div>`+
-    `<div class="stat"><div class="n">${d.events}</div><div class="l">酒席事件</div></div>`+
-    '</div>'+
-    `<div class="card" style="margin-top:12px"><div>送礼总额 − 收礼总额 = <b class="${netColor}">${fmt(d.net)}</b> 元</div>`+
-    `<div class="hint">${d.net>0?'总体上别人家欠我家这个人情':(d.net<0?'总体上我家欠别人家这个人情':'大致两平')}（净额=我送出−对方送来；正数=别人欠我）</div></div>`;
-  const ys = await api('/api/year-stats');
-  if(!Array.isArray(ys)){ return; }
-  let h = '<table><tr><th>年份</th><th>笔数</th><th>送出</th><th>收到</th></tr>';
-  for(const y of ys){
-    h += `<tr><td>${y.year}</td><td>${y.count}</td><td class="out">${fmt(y.out_amt)}</td><td class="in">${fmt(y.in_amt)}</td></tr>`;
+  $('overviewWrap').innerHTML=loadingBlock('正在整理往来…');
+  $('recentWrap').innerHTML=loadingBlock('正在读取最近记账…');
+  $('yearWrap').innerHTML=loadingBlock('正在按年份汇总…');
+  try{
+    const [d,ys,recent]=await Promise.all([api('/api/overview'),api('/api/year-stats'),api('/api/recent')]);
+    if(!d || d.ok===false || !Array.isArray(ys) || !Array.isArray(recent)) throw new Error('账本数据暂时无法读取');
+    const sign=d.net>0?'+':(d.net<0?'−':'');
+    $('overviewWrap').innerHTML =
+      `<div class="summary-card">
+        <div class="summary-kicker">全部往来差额</div>
+        <div class="summary-main"><span class="summary-amount">${sign}${fmtMoney(d.net)}</span><span class="summary-delta">我送出 − 收到</span></div>
+        <div class="summary-explain">${netPhrase(d.net)}</div>
+        <div class="summary-split">
+          <div><span>我累计送出</span><strong class="out">${fmtMoney(d.out_amount)}</strong></div>
+          <div><span>累计收到礼金</span><strong class="in">${fmtMoney(d.in_amount)}</strong></div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="n out">${fmt(d.out_count)}</div><div class="l">送出笔数</div></div>
+        <div class="stat"><div class="n in">${fmt(d.in_count)}</div><div class="l">收礼笔数</div></div>
+        <div class="stat"><div class="n">${fmt(d.households)}</div><div class="l">亲友户数</div></div>
+        <div class="stat"><div class="n">${fmt(d.events)}</div><div class="l">办事场次</div></div>
+      </div>`;
+    recentRecords=recent;
+    if(!recent.length){
+      $('recentWrap').innerHTML='<div class="empty-state" style="padding:24px 16px"><strong>还没有记账记录</strong><p>从上方选择“我家办事”或“去别人家”，记下第一笔。</p></div>';
+    }else{
+      $('recentWrap').innerHTML='<div class="record-list">'+recent.map(g=>{
+        const tag=g.direction==='out'?'<span class="tag out">送出</span>':'<span class="tag in">收到</span>';
+        const note=[g.event,g.note].filter(Boolean).join(' · ');
+        return `<button type="button" class="record-row recent-row" onclick="openRecentRecord(${g.id})">
+          <span class="record-main"><strong>${esc(g.name)}</strong>${tag}</span>
+          <span class="record-amount">${fmtMoney(g.total)}</span>
+          <span class="record-note">${esc(g.date||'日期未填')}${note?' · '+esc(note):''}</span>
+        </button>`;
+      }).join('')+'</div>';
+    }
+    if(!ys.length){
+      $('yearWrap').innerHTML='<div class="empty-state"><strong>还没有年份记录</strong><p>记下第一笔后，这里会按年份汇总。</p></div>';
+      return;
+    }
+    $('yearWrap').innerHTML='<div class="year-list">'+ys.map(y=>
+      `<div class="year-row">
+        <div class="yr">${esc(y.year)}<small>${fmt(y.count)} 笔</small></div>
+        <div class="year-money"><small>送出</small><strong class="out">${fmtMoney(y.out_amt)}</strong></div>
+        <div class="year-money"><small>收到</small><strong class="in">${fmtMoney(y.in_amt)}</strong></div>
+      </div>`).join('')+'</div>';
+  }catch(e){
+    if(e.handled) return;
+    $('overviewWrap').innerHTML=errorBlock(e.message,'loadOverview()');
+    $('recentWrap').innerHTML='<div class="hint">连接恢复后重新打开概览即可加载。</div>';
+    $('yearWrap').innerHTML='<div class="hint">连接恢复后，重新打开概览即可加载。</div>';
   }
-  h += '</table>';
-  $('yearWrap').innerHTML = h;
+}
+function openRecentRecord(gid){
+  const g=recentRecords.find(item=>item.id===gid);
+  if(!g) return;
+  if(g.event_id) showEvent(g.event_id);
+  else showPerson(g.hid);
 }
 
 async function loadPersons(){
-  const d = await api('/api/persons');
-  if(!Array.isArray(d)){ toast('加载失败'); return; }
-  allPersons = d;
-  renderPersons();
+  $('personsWrap').innerHTML=loadingBlock('正在读取亲友往来…');
+  try{
+    const d = await api('/api/persons');
+    if(!Array.isArray(d)) throw new Error('亲友数据暂时无法读取');
+    allPersons = d;
+    renderPersons();
+  }catch(e){
+    if(e.handled) return;
+    $('personsWrap').innerHTML=errorBlock(e.message,'loadPersons()');
+  }
 }
 function renderPersons(){
   const kw = ($('personSearch').value||'').trim();
@@ -440,32 +1156,82 @@ function renderPersons(){
   else if(sort==='net_asc') list.sort((a,b)=>a.net-b.net);
   else if(sort==='count') list.sort((a,b)=>b.count-a.count);
   else list.sort((a,b)=>a.name.localeCompare(b.name,'zh'));
-  let h = `<div class="hint" style="margin:4px 2px 10px">共 ${list.length} 户</div>`;
-  h += '<div class="card"><table><tr><th>亲友</th><th>笔数</th><th>我送出</th><th>对方送来</th><th>净额</th></tr>';
-  for(const p of list){
-    const netColor = p.net>0?'in':(p.net<0?'out':'');
-    h += `<tr style="cursor:pointer" onclick="showPerson(${p.hid},'${p.name.replace(/'/g,"\\'")}')">`+
-         `<td>${p.name}</td><td>${p.count}</td><td class="out">${fmt(p.out_amt)}</td>`+
-         `<td class="in">${fmt(p.in_amt)}</td><td class="${netColor}">${fmt(p.net)}</td></tr>`;
+  if(!allPersons.length){
+    $('personsWrap').innerHTML=`<div class="empty-state"><div class="state-icon">礼</div><strong>还没有亲友往来</strong>
+      <p>记下第一笔后，这里会自动整理每一户的往来。</p>
+      <button type="button" class="ghost" onclick="switchTab('Home');document.getElementById('btnGiveGift').click()">记一笔送出</button></div>`;
+    return;
   }
-  h += '</table></div>';
-  $('personsWrap').innerHTML = h;
+  if(!list.length){
+    $('personsWrap').innerHTML='<div class="empty-state"><strong>没有找到这个名字</strong><p>换一个关键词，或清空搜索框查看全部亲友。</p></div>';
+    return;
+  }
+  const cards=list.map(p=>{
+    const tone=p.net>0?'out':(p.net<0?'in':'');
+    return `<button type="button" class="person-card" onclick="showPerson(${p.hid})">
+      <span class="person-name">${esc(p.name)}</span>
+      <span class="person-net ${tone}">${netPhrase(p.net)}<small>${fmt(p.count)} 笔往来</small></span>
+      <span class="person-flow"><span>我送出 <b class="out">${fmtMoney(p.out_amt)}</b></span><span>收到 <b class="in">${fmtMoney(p.in_amt)}</b></span></span>
+    </button>`;
+  }).join('');
+  $('personsWrap').innerHTML=`<div class="hint" style="margin:3px 3px 10px">共 ${fmt(list.length)} 户</div><div class="item-list">${cards}</div>`;
 }
 $('personSearch').oninput = renderPersons;
 $('personSort').onchange = renderPersons;
 
+let allEvents=[];
+let eventFilter='all';
 async function loadEvents(){
-  const d = await api('/api/events');
-  if(!Array.isArray(d)){ toast('加载失败'); return; }
-  let h = `<div class="hint" style="margin:4px 2px 10px">共 ${d.length} 场酒席</div>`;
-  h += '<div class="card"><table><tr><th>酒席</th><th>日期</th><th>笔数</th><th>金额</th></tr>';
-  for(const e of d){
-    h += `<tr style="cursor:pointer" onclick="showEvent(${e.id})"><td>${e.title}</td><td>${e.event_date||'-'}</td>`+
-         `<td>${e.cnt}</td><td>${fmt(e.amt)}</td></tr>`;
+  $('eventsWrap').innerHTML=loadingBlock('正在整理办事记录…');
+  try{
+    const d = await api('/api/events');
+    if(!Array.isArray(d)) throw new Error('事件数据暂时无法读取');
+    allEvents=d;
+    renderEvents();
+  }catch(e){
+    if(e.handled) return;
+    $('eventsWrap').innerHTML=errorBlock(e.message,'loadEvents()');
   }
-  h += '</table></div>';
-  $('eventsWrap').innerHTML = h;
 }
+function renderEvents(){
+  if(!allEvents.length){
+    $('eventsWrap').innerHTML=`<div class="empty-state"><div class="state-icon">事</div><strong>还没有办事记录</strong>
+      <p>我家办事或去别人家随礼后，会在这里按年份整理。</p>
+      <button type="button" class="ghost" onclick="switchTab('Home');document.getElementById('btnOwnEvent').click()">新建一场办事</button></div>`;
+    return;
+  }
+  const list=allEvents.filter(e=>eventFilter==='all'||(eventFilter==='own'?e.is_own:!e.is_own));
+  if(!list.length){
+    $('eventsWrap').innerHTML='<div class="empty-state"><strong>这个分类还没有记录</strong><p>切换到“全部办事”可以查看其他往来。</p></div>';
+    return;
+  }
+  const groups=new Map();
+  for(const e of list){
+    const year=(e.event_date||'').slice(0,4)||'日期未填';
+    if(!groups.has(year)) groups.set(year,[]);
+    groups.get(year).push(e);
+  }
+  let h=`<div class="hint" style="margin:3px 3px 10px">共 ${fmt(list.length)} 场办事</div>`;
+  for(const [year,events] of groups){
+    h+=`<section class="event-group"><h2 class="event-group-title">${esc(year)} 年</h2><div class="item-list">`;
+    for(const e of events){
+      h+=`<button type="button" class="event-card" onclick="showEvent(${e.id})">
+        <span class="event-title">${esc(e.title)}</span>
+        <span class="event-amount">${fmtMoney(e.amt)}<small>${fmt(e.cnt)} 笔</small></span>
+        <span class="event-meta"><span class="tag ${e.is_own?'in':'neutral'}">${e.is_own?'我家办事':'别人家'}</span><span>${esc(e.event_date||'日期未填')}</span>${e.event_type?`<span>· ${esc(e.event_type)}</span>`:''}</span>
+      </button>`;
+    }
+    h+='</div></section>';
+  }
+  $('eventsWrap').innerHTML=h;
+}
+document.querySelectorAll('#eventFilters .filter-chip').forEach(btn=>{
+  btn.onclick=()=>{
+    eventFilter=btn.dataset.eventFilter;
+    document.querySelectorAll('#eventFilters .filter-chip').forEach(x=>x.classList.toggle('on',x===btn));
+    renderEvents();
+  };
+});
 // ---------- Excel 导出（筛选） ----------
 function exportParams(){
   const p = new URLSearchParams();
@@ -474,22 +1240,52 @@ function exportParams(){
   put('event','exEvent');
   put('direction','exDirection');
   put('event_type','exType');
-  put('date_from','exDateFrom');
-  put('date_to','exDateTo');
+  const quick=$('exDateQuick').value;
+  if(quick==='this_year' || quick==='last_year'){
+    const year=new Date().getFullYear()-(quick==='last_year'?1:0);
+    p.set('date_from',`${year}-01-01`);
+    p.set('date_to',`${year}-12-31`);
+  }else{
+    put('date_from','exDateFrom');
+    put('date_to','exDateTo');
+  }
   put('amount_min','exAmtMin');
   put('amount_max','exAmtMax');
   put('source','exSource');
   return p;
 }
-$('exStatBtn').onclick = async ()=>{
-  const btn=$('exStatBtn'); btn.disabled=true; btn.textContent='统计中...';
+let exportStatTimer=null;
+let exportStatSeq=0;
+async function updateExportStat(){
+  const seq=++exportStatSeq;
+  $('exStat').textContent='正在统计匹配记录…';
   try{
     const qs=exportParams().toString();
     const d=await api('/api/export/stat'+(qs?'?'+qs:''));
-    $('exStat').innerHTML = `匹配 <b>${fmt(d.rows)}</b> 笔 · ${fmt(d.households)} 户 · ${fmt(d.events)} 场酒席 · `+
-      `我送出 <span class="out">${fmt(d.out)}</span> · 收到 <span class="in">${fmt(d.in)}</span>`;
-  }catch(e){ toast('统计失败'); }
-  finally{ btn.disabled=false; btn.textContent='统计匹配'; }
+    if(seq!==exportStatSeq) return;
+    $('exStat').innerHTML=`将导出 <b>${fmt(d.rows)}</b> 笔，涉及 ${fmt(d.households)} 户、${fmt(d.events)} 场办事。<br>`+
+      `我送出 <b class="out">${fmtMoney(d.out)}</b>，收到 <b class="in">${fmtMoney(d.in)}</b>。`;
+  }catch(e){
+    if(seq===exportStatSeq) $('exStat').textContent='暂时无法统计，请检查程序连接。';
+  }
+}
+function scheduleExportStat(){
+  clearTimeout(exportStatTimer);
+  exportStatTimer=setTimeout(updateExportStat,250);
+}
+['exName','exDirection','exDateQuick','exEvent','exType','exSource','exDateFrom','exDateTo','exAmtMin','exAmtMax'].forEach(id=>{
+  const el=$(id); if(!el) return;
+  el.addEventListener('input',scheduleExportStat);
+  el.addEventListener('change',()=>{
+    if(id==='exDateQuick' && el.value==='custom') $('exDateFrom').closest('details').open=true;
+    scheduleExportStat();
+  });
+});
+$('exResetBtn').onclick=()=>{
+  ['exName','exEvent','exDirection','exType','exDateQuick','exDateFrom','exDateTo','exAmtMin','exAmtMax','exSource']
+    .forEach(id=>{ if($(id)) $(id).value=''; });
+  $('exNameList').innerHTML='';
+  updateExportStat();
 };
 $('exExportBtn').onclick = async ()=>{
   const btn=$('exExportBtn'); btn.disabled=true; btn.textContent='导出中...';
@@ -526,19 +1322,165 @@ $('exExportBtn').onclick = async ()=>{
 // 导出区姓名联想（仅用于选择字符串，不建户）
 bindAutocomplete('exName','exNameList',null);
 
+let backupItems=[];
+function formatBytes(value){
+  const bytes=Number(value)||0;
+  if(bytes<1024) return `${bytes} B`;
+  if(bytes<1024*1024) return `${(bytes/1024).toFixed(1)} KB`;
+  return `${(bytes/1024/1024).toFixed(1)} MB`;
+}
+async function loadBackupCenter(){
+  $('backupStatus').innerHTML=loadingBlock('正在读取备份状态…');
+  $('backupListWrap').innerHTML='';
+  try{
+    const d=await api('/api/backups');
+    backupItems=d.backups||[];
+    const last=d.last_backup;
+    if(!last){
+      $('backupStatus').innerHTML='<div class="backup-status-card stale"><h3>还没有可用备份</h3><p>点击下方按钮创建第一份手动备份。</p></div>';
+      $('backupListWrap').innerHTML='<div class="backup-empty">暂时没有备份文件。</div>';
+      return;
+    }
+    const created=new Date(last.created_at.replace(' ','T'));
+    const days=Math.max(0,Math.floor((Date.now()-created.getTime())/86400000));
+    const stale=days>7;
+    $('backupStatus').innerHTML=`<div class="backup-status-card ${stale?'stale':''}">
+      <h3>${stale?'已经 '+days+' 天没有备份':'最近备份状态正常'}</h3>
+      <p>最近一次：${esc(last.created_at)}（${last.kind==='manual'?'手动':'自动'}）<br>
+      包含 ${fmt(last.counts.gifts)} 笔礼金、${fmt(last.counts.events)} 场办事、${fmt(last.counts.households)} 户。</p>
+    </div>`;
+    $('backupListWrap').innerHTML='<div class="backup-list">'+backupItems.map(item=>{
+      const badge=item.kind==='manual'?'<span class="tag in">手动 · 长期保留</span>':'<span class="tag neutral">自动</span>';
+      return `<div class="backup-card ${item.valid?'':'invalid'}">
+        <div class="backup-head"><strong>${esc(item.created_at)}</strong>${badge}</div>
+        <div class="backup-time">${esc(item.filename)} · ${formatBytes(item.size)}</div>
+        ${item.valid
+          ? `<div class="backup-counts"><span><b>${fmt(item.counts.gifts)}</b> 笔礼金</span><span><b>${fmt(item.counts.events)}</b> 场办事</span><span><b>${fmt(item.counts.households)}</b> 户</span></div>`
+          : `<div class="backup-counts"><span class="out">${esc(item.error||'文件不可用')}</span></div>`}
+        <div class="backup-actions">
+          <button type="button" class="ghost backup-download" data-file="${esc(item.filename)}" ${item.valid?'':'disabled'}>下载</button>
+          <button type="button" class="ghost backup-restore" data-file="${esc(item.filename)}" ${item.valid?'':'disabled'}>恢复</button>
+          ${item.kind==='manual'?`<button type="button" class="ghost backup-delete" data-file="${esc(item.filename)}">删除</button>`:''}
+        </div>
+      </div>`;
+    }).join('')+'</div>';
+    document.querySelectorAll('.backup-download').forEach(btn=>{
+      btn.onclick=()=>{
+        window.location.href='/api/backups/'+encodeURIComponent(btn.dataset.file)+'/download';
+        toast('已开始下载备份文件');
+      };
+    });
+    document.querySelectorAll('.backup-restore').forEach(btn=>{
+      btn.onclick=()=>{
+        const item=backupItems.find(x=>x.filename===btn.dataset.file);
+        if(item) confirmRestoreBackup(item);
+      };
+    });
+    document.querySelectorAll('.backup-delete').forEach(btn=>{
+      btn.onclick=()=>{
+        const item=backupItems.find(x=>x.filename===btn.dataset.file);
+        if(item) confirmDeleteBackup(item);
+      };
+    });
+  }catch(e){
+    if(e.handled) return;
+    $('backupStatus').innerHTML=errorBlock(e.message,'loadBackupCenter()');
+  }
+}
+function confirmRestoreBackup(item){
+  openConfirm({
+    title:'恢复这个备份？',
+    body:`当前账本中的亲友、办事和礼金会被备份里的数据替换。当前账号、密码和登录状态会保留。`,
+    impact:[
+      ['备份时间',item.created_at],
+      ['将恢复礼金',`${fmt(item.counts.gifts)} 笔`],
+      ['将恢复办事',`${fmt(item.counts.events)} 场`],
+      ['将恢复亲友',`${fmt(item.counts.households)} 户`]
+    ],
+    backupText:'恢复前会先把当前账本另存为一份安全备份，确认可以回退。',
+    confirmLabel:'确认恢复这个备份',
+    cancelLabel:'先不恢复',
+    onConfirm:async()=>{
+      const d=await api('/api/backups/'+encodeURIComponent(item.filename)+'/restore',{method:'POST'});
+      if(!d.ok) throw new Error(d.msg||'恢复失败');
+      closeSheet(); _lastDetail=null;
+      toast(`恢复完成：${d.restored.gifts} 笔礼金、${d.restored.events} 场办事`, [
+        {label:'查看概览', onClick:()=>{ switchTab('Home'); loadOverview(); }}
+      ]);
+      loadBackupCenter(); loadOverview(); allPersons=[]; allEvents=[];
+    }
+  });
+}
+function confirmDeleteBackup(item){
+  openConfirm({
+    title:'删除这份手动备份？',
+    body:`将永久删除 ${esc(item.created_at)} 创建的手动备份。删除后无法再用它恢复账本。`,
+    impact:[
+      ['礼金记录',`${fmt(item.counts.gifts)} 笔`],
+      ['办事场次',`${fmt(item.counts.events)} 场`],
+      ['亲友户数',`${fmt(item.counts.households)} 户`]
+    ],
+    confirmLabel:'永久删除这份备份',
+    cancelLabel:'保留备份',
+    onConfirm:async()=>{
+      const d=await api('/api/backups/'+encodeURIComponent(item.filename),{method:'DELETE'});
+      if(!d.ok) throw new Error(d.msg||'删除备份失败');
+      closeSheet();
+      toast('已删除这份手动备份');
+      await loadBackupCenter();
+    }
+  });
+}
+$('manualBackupBtn').onclick=async()=>{
+  const btn=$('manualBackupBtn'); btn.disabled=true; btn.textContent='正在备份...';
+  try{
+    const d=await api('/api/backup',{method:'POST'});
+    if(!d.ok) throw new Error(d.msg||'备份失败');
+    toast('手动备份已完成，将长期保留');
+    await loadBackupCenter();
+  }catch(e){ toast(e.message||'备份失败'); }
+  finally{ btn.disabled=false; btn.textContent='立即创建手动备份'; }
+};
+
 // ---------- 功能④：日常随手记 ----------
 const EVENT_TYPES = ['婚嫁','寿宴','满月','丧事','升学','乔迁','其他'];
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function typeSelect(id, cur){
-  return `<select id="${id}" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15px;color:var(--ink)">`+
+  return `<select id="${id}" class="fsel">`+
     EVENT_TYPES.map(t=>`<option value="${t}" ${t===cur?'selected':''}>${t}</option>`).join('')+'</select>';
 }
 function openSheet(title, html){
+  hideToast();
   $('sheetTitle').textContent = title;
   $('sheetBody').innerHTML = html;
   $('sheetOverlay').classList.remove('hidden');
+  const sheet=$('sheetOverlay').querySelector('.sheet');
+  if(sheet) sheet.scrollTop=0;
 }
 function closeSheet(){ $('sheetOverlay').classList.add('hidden'); }
+function openConfirm({title, body, impact=[], backupText='', confirmLabel='确认删除',
+                      cancelLabel='先不删', onConfirm, onCancel}){
+  const rows=impact.map(([label,value])=>`<div class="impact-row"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`).join('');
+  openSheet(title, `
+    <div class="impact-card">
+      <h3>${esc(title)}</h3>
+      <p>${body}</p>
+      ${rows?`<div class="impact-list">${rows}</div>`:''}
+    </div>
+    ${backupText?`<div class="backup-note"><span>✓</span><span>${esc(backupText)}</span></div>`:'<div class="notice">此操作不能撤销，请确认后继续。</div>'}
+    <div class="confirm-actions">
+      <button id="confirmCancel" type="button" class="ghost">${esc(cancelLabel)}</button>
+      <button id="confirmOk" type="button" class="confirm-danger">${esc(confirmLabel)}</button>
+    </div>`);
+  $('confirmCancel').onclick=()=>{
+    if(onCancel) onCancel(); else closeSheet();
+  };
+  $('confirmOk').onclick=async()=>{
+    const btn=$('confirmOk'); btn.disabled=true; btn.textContent='处理中...';
+    try{ await onConfirm(); }
+    catch(e){ if(!e.handled) toast(e.message||'操作失败'); btn.disabled=false; btn.textContent=confirmLabel; }
+  };
+}
 
 // 姓名联想组件：输入时实时列出匹配户名，可点选或输入新名自动建户
 // allowNew=false 时不显示"新建户"项（用于合并目标等只能选已有户的场景）
@@ -552,19 +1494,21 @@ function bindAutocomplete(inputId, listId, hidBoxId, allowNew=true){
     clearTimeout(_acTimer);
     if(!kw){ list.innerHTML=''; return; }
     _acTimer = setTimeout(async ()=>{
-      const arr = await api('/api/households/search?q='+encodeURIComponent(kw));
-      if(!Array.isArray(arr)){ list.innerHTML=''; return; }
-      let h = arr.map(x=>`<div class="ac-item" data-hid="${x.hid}" data-name="${esc(x.name)}">${esc(x.name)}<small>${x.count}笔往来</small></div>`).join('');
-      const exact = arr.some(x=>x.name===kw);
-      if(allowNew && !exact) h += `<div class="ac-item ac-new" data-hid="" data-name="${esc(kw)}">＋ 新建户：${esc(kw)}</div>`;
-      list.innerHTML = h;
-      list.querySelectorAll('.ac-item').forEach(el=>{
-        el.onclick = ()=>{
-          inp.value = el.dataset.name;
-          if(box) box.value = el.dataset.hid;
-          list.innerHTML='';
-        };
-      });
+      try{
+        const arr = await api('/api/households/search?q='+encodeURIComponent(kw));
+        if(!Array.isArray(arr)){ list.innerHTML=''; return; }
+        let h = arr.map(x=>`<div class="ac-item" data-hid="${x.hid}" data-name="${esc(x.name)}">${esc(x.name)}<small>${fmt(x.count)}笔往来</small></div>`).join('');
+        const exact = arr.some(x=>x.name===kw);
+        if(allowNew && !exact) h += `<div class="ac-item ac-new" data-hid="" data-name="${esc(kw)}">＋ 新建亲友：${esc(kw)}</div>`;
+        list.innerHTML = h;
+        list.querySelectorAll('.ac-item').forEach(el=>{
+          el.onclick = ()=>{
+            inp.value = el.dataset.name;
+            if(box) box.value = el.dataset.hid;
+            list.innerHTML='';
+          };
+        });
+      }catch(e){ if(!e.handled && list.isConnected) list.innerHTML=''; }
     }, 120);
   };
   inp.onblur = ()=>{ setTimeout(()=>{ list.innerHTML=''; }, 180); };
@@ -578,130 +1522,174 @@ async function resolveHousehold(name, hid){
 
 $('btnGiveGift').onclick = ()=>{
   const today = new Date().toISOString().slice(0,10);
-  openSheet('我去随礼 · 记一笔送出', `
+  openSheet('去别人家 · 记一笔送出', `
     <div class="card">
-      <label>对方姓名（输入即搜索，可新建）</label>
+      <label>对方姓名</label>
       <div class="ac-wrap">
-        <input id="gName" type="text" placeholder="输入姓名，如 张三">
+        <input id="gName" type="text" placeholder="输入姓名，可搜索或新建" autocomplete="off">
         <input id="gHid" type="hidden">
         <div id="gList" class="ac-list"></div>
       </div>
-      <div class="hint">每输入一个字会列出匹配的户名；若没有该户，选择「新建户」即可。</div>
+      <div class="hint">输入后会列出已有亲友；没有这个人时可直接新建。</div>
       <div class="row">
         <div><label>礼金金额（元）</label><input id="gAmount" type="text" inputmode="numeric" placeholder="如 800"></div>
         <div><label>茶钱（元，选填）</label><input id="gTea" type="text" inputmode="numeric" placeholder="如 100"></div>
       </div>
+      ${amountPicker('gAmount')}
       <label>日期</label><input id="gDate" type="date" value="${today}">
-      <label>事由（必填，对方家什么喜事）</label><input id="gReason" type="text" placeholder="如 嫁女 / 做寿 / 乔迁">
+      <label>事由（必填）</label>
+      <input id="gReason" type="text" placeholder="如 结婚 / 做寿 / 乔迁">
+      <div class="choice-chips" aria-label="常用事由">
+        ${['结婚','做寿','满月','去世','升学','乔迁'].map(v=>`<button type="button" class="choice-chip" data-target="gReason" data-value="${v}">${v}</button>`).join('')}
+      </div>
       <label>备注（选填）</label><input id="gNote" type="text" placeholder="其他说明">
-      <button id="gSave">保存这笔随礼</button>
-    </div>`);
+    </div>
+    <div class="sheet-save"><button id="gSave" type="button">保存这笔礼金</button></div>`);
   bindAutocomplete('gName','gList','gHid');
+  bindAmountPresets();
+  bindChoiceChips('gReason');
   $('gSave').onclick = async ()=>{
+    const saveBtn=$('gSave');
     const name=$('gName').value.trim();
     const reason=$('gReason').value.trim();
     if(!name){ toast('请填写对方姓名'); return; }
-    if(!reason){ toast('事由必填'); return; }
-    const amount=parseInt($('gAmount').value||'0'), tea=parseInt($('gTea').value||'0');
-    if(!(amount>0||tea>0)){ toast('请填写金额'); return; }
-    $('gSave').disabled=true;
+    if(!reason){ toast('请填写事由'); return; }
+    let amount,tea;
+    try{ amount=moneyValue('gAmount'); tea=moneyValue('gTea'); }catch(e){ toast(e.message); return; }
+    if(!(amount>0||tea>0)){ toast('请填写礼金或茶钱'); return; }
+    saveBtn.disabled=true; saveBtn.textContent='保存中...';
     try{
       const hid = await resolveHousehold(name, $('gHid').value);
       const d = await api('/api/gifts', {method:'POST', headers:{'Content-Type':'application/json'},
         body:JSON.stringify({name, hid, direction:'out', amount, tea, gift_date:$('gDate').value,
-          note: [reason, $('gNote').value.trim()].filter(Boolean).join('·')})});
+          note: [reason, $('gNote').value.trim()].filter(Boolean).join('·'), reason})});
       if(!d.ok) throw new Error(d.msg||'保存失败');
-      toast('已记一笔送出礼金'); closeSheet(); loadOverview(); loadPersons();
+      closeSheet();
+      toast('已记下这笔送出礼金', [
+        {label:'查看这笔', onClick:()=>{ switchTab('Persons'); loadPersons(); showPerson(hid); }},
+        {label:'再记一笔', onClick:()=>$('btnGiveGift').click()}
+      ]);
+      loadOverview(); loadPersons();
     }catch(e){ toast(e.message||'保存失败'); }
-    finally{ $('gSave').disabled=false; }
+    finally{ saveBtn.disabled=false; saveBtn.textContent='保存这笔礼金'; }
   };
 };
 
 $('btnOwnEvent').onclick = ()=>{
   const today = new Date().toISOString().slice(0,10);
-  openSheet('我家办喜事 · 新建酒席', `
+  openSheet('我家办事 · 新建记录', `
     <div class="card">
-      <label>酒席名称</label><input id="evTitle" type="text" placeholder="如 儿子结婚 / 父亲七十大寿">
+      <label>办事名称</label><input id="evTitle" type="text" placeholder="如 儿子结婚 / 父亲七十大寿">
       <label>类型</label>${typeSelect('evType','婚嫁')}
       <label>日期</label><input id="evDate" type="date" value="${today}">
-      <button id="evCreate">创建并开始登记来客</button>
-    </div>`);
+    </div>
+    <div class="sheet-save"><button id="evCreate" type="button">创建并开始登记来客</button></div>`);
   $('evCreate').onclick = async ()=>{
     const title=$('evTitle').value.trim();
-    if(!title){ toast('请填写酒席名称'); return; }
-    $('evCreate').disabled=true;
-    const d = await api('/api/own-event', {method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({title, event_type:$('evType').value, event_date:$('evDate').value})});
-    $('evCreate').disabled=false;
-    if(!d.ok){ toast(d.msg||'创建失败'); return; }
-    openGuestRegister(d.eid, title);
+    if(!title){ toast('请填写办事名称'); return; }
+    const btn=$('evCreate'); btn.disabled=true; btn.textContent='创建中...';
+    try{
+      const d = await api('/api/own-event', {method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({title, event_type:$('evType').value, event_date:$('evDate').value})});
+      if(!d.ok) throw new Error(d.msg||'创建失败');
+      await openGuestRegister(d.eid, title);
+    }catch(e){ toast(e.message||'创建失败'); }
+    finally{ btn.disabled=false; btn.textContent='创建并开始登记来客'; }
   };
 };
 
-// 来客登记面板（我家办喜事）
+// 来客登记面板（我家办事）
 async function openGuestRegister(eid, title){
   _lastDetail = {kind:'guest', id:eid, title};
-  const d = await api('/api/event/'+eid);
-  const guests = d.gifts||[];
-  const total = guests.reduce((s,g)=>s+g.total,0);
+  openSheet(title+' · 来客登记', loadingBlock('正在打开来客名单…'));
+  let d;
+  try{ d=await api('/api/event/'+eid); }
+  catch(e){ if(!e.handled) toast(e.message||'打开失败'); return; }
+  if(!d || !d.gifts){ toast('没有找到这场办事记录'); return; }
+  let guests = d.gifts||[];
   const evDate = d.date||new Date().toISOString().slice(0,10);
-  openSheet(title+' · 来客登记', `
-    <div class="notice">逐年累加登记来客。姓名输入即搜索，可新建户；礼金与茶钱分开填，都会计入总额。</div>
-    <div class="card">
-      <label>来客姓名</label>
-      <div class="ac-wrap">
-        <input id="grName" type="text" placeholder="输入姓名">
-        <input id="grHid" type="hidden">
-        <div id="grList" class="ac-list"></div>
+  const showForm = ()=>{
+    openSheet(title+' · 来客登记', `
+      <div class="notice">继续登记收到的礼金。姓名可搜索已有亲友，也可以直接新建；礼金和茶钱都会计入总额。</div>
+      <div class="card">
+        <label>来客姓名</label>
+        <div class="ac-wrap">
+          <input id="grName" type="text" placeholder="输入姓名" autocomplete="off">
+          <input id="grHid" type="hidden">
+          <div id="grList" class="ac-list"></div>
+        </div>
+        <div class="row">
+          <div><label>礼金（元）</label><input id="grAmount" type="text" inputmode="numeric" placeholder="如 500"></div>
+          <div><label>茶钱（元，选填）</label><input id="grTea" type="text" inputmode="numeric" placeholder="如 100"></div>
+        </div>
+        ${amountPicker('grAmount')}
+        <label>备注（选填）</label><input id="grNote" type="text">
+        <button id="grAdd" type="button">添加这位来客</button>
+        <div class="hint" id="grSum"></div>
       </div>
-      <div class="row">
-        <div><label>礼金（元）</label><input id="grAmount" type="text" inputmode="numeric" placeholder="如 500"></div>
-        <div><label>茶钱（元，选填）</label><input id="grTea" type="text" inputmode="numeric" placeholder="如 100"></div>
-      </div>
-      <label>备注（选填）</label><input id="grNote" type="text">
-      <button id="grAdd">添加这位来客</button>
-      <div class="hint" id="grSum">已登记 ${guests.length} 人 · 合计 ${fmt(total)} 元</div>
-    </div>
-    <div class="card"><h2 style="margin-top:0">来客名单</h2><div id="grListWrap"></div></div>
-    <button id="grDone" class="ghost">完成登记</button>`);
-  bindAutocomplete('grName','grList','grHid');
-  renderGuestRows(guests, evDate, eid, title);
+      <div class="card"><h2 style="margin-top:0">来客名单</h2><div id="grListWrap"></div></div>
+      <button id="grDone" type="button" class="ghost">完成登记</button>`);
+    bindAutocomplete('grName','grList','grHid');
+    bindAmountPresets();
+    renderGuestRows(guests);
+    updateGuestSummary();
+  };
+  const updateGuestSummary = ()=>{
+    const total=guests.reduce((sum,g)=>sum+g.total,0);
+    $('grSum').textContent=`已登记 ${fmt(guests.length)} 位来客 · 合计 ${fmtMoney(total)}`;
+  };
+  showForm();
   $('grAdd').onclick = async ()=>{
+    const btn=$('grAdd');
     const name=$('grName').value.trim();
     if(!name){ toast('请填写来客姓名'); return; }
-    const amount=parseInt($('grAmount').value||'0'), tea=parseInt($('grTea').value||'0');
-    if(!(amount>0||tea>0)){ toast('请填写金额'); return; }
-    $('grAdd').disabled=true;
+    let amount,tea;
+    try{ amount=moneyValue('grAmount'); tea=moneyValue('grTea'); }catch(e){ toast(e.message); return; }
+    if(!(amount>0||tea>0)){ toast('请填写礼金或茶钱'); return; }
+    btn.disabled=true; btn.textContent='添加中...';
     try{
       const hid = await resolveHousehold(name, $('grHid').value);
       const r = await api('/api/gifts', {method:'POST', headers:{'Content-Type':'application/json'},
         body:JSON.stringify({name, hid, direction:'in', amount, tea, gift_date:evDate,
           event_id:eid, note:$('grNote').value.trim()})});
       if(!r.ok) throw new Error(r.msg||'保存失败');
-      toast('已添加来客'); loadOverview();
-      await openGuestRegister(eid, title);
+      const fresh=await api('/api/event/'+eid);
+      guests=fresh.gifts||[];
+      renderGuestRows(guests);
+      updateGuestSummary();
+      $('grName').value=''; $('grHid').value=''; $('grAmount').value=''; $('grTea').value=''; $('grNote').value='';
+      document.querySelectorAll('.amount-preset[data-target="grAmount"]').forEach(x=>x.classList.remove('on'));
+      $('grName').focus();
+      toast('已登记这位来客'); loadOverview();
     }catch(e){ toast(e.message||'保存失败'); }
-    finally{ $('grAdd').disabled=false; }
+    finally{ btn.disabled=false; btn.textContent='添加这位来客'; }
   };
   $('grDone').onclick = ()=>{ closeSheet(); loadOverview(); loadEvents(); };
 }
-function renderGuestRows(guests, evDate, eid, title){
+function renderGuestRows(guests){
   const wrap = $('grListWrap');
   if(!wrap) return;
-  if(!guests.length){ wrap.innerHTML='<div class="hint">还没有来客，先在上面添加一位。</div>'; return; }
-  let h = '<table><tr><th>姓名</th><th>金额(含茶)</th><th>备注</th><th>操作</th></tr>';
-  for(const g of guests){
-    h += `<tr><td>${esc(g.name||'-')}</td><td>${fmt(g.total)}</td><td>${esc(g.note||'-')}</td>`+
-         `<td><button class="mini-btn edit" onclick="editGift(${g.id})">改</button>`+
-         `<button class="mini-btn del" onclick="deleteGift(${g.id})">删</button></td></tr>`;
+  if(!guests.length){
+    wrap.innerHTML='<div class="empty-state" style="padding:24px 14px"><strong>还没有来客</strong><p>先在上面登记第一位。</p></div>';
+    return;
   }
-  h += '</table>';
-  wrap.innerHTML = h;
+  wrap.innerHTML='<div class="record-list">'+guests.map(g=>
+    `<div class="record-row">
+      <div class="record-main"><strong>${esc(g.name||'未填写姓名')}</strong><span class="tag ${g.direction==='out'?'out':'in'}">${g.direction==='out'?'送出':'收到'}</span></div>
+      <div class="record-amount">${fmtMoney(g.total)}</div>
+      <div class="record-note">${esc(g.note||'没有备注')}</div>
+      <div class="record-actions">
+        <button type="button" class="mini-btn edit" onclick="editGift(${g.id})">修改</button>
+        <button type="button" class="mini-btn del" onclick="deleteGift(${g.id})">删除</button>
+      </div>
+    </div>`).join('')+'</div>';
 }
 
 // ---------- 编辑 / 删除 ----------
 async function editGift(gid){
-  const info = await api('/api/gift/'+gid);
+  let info;
+  try{ info = await api('/api/gift/'+gid); }
+  catch(e){ if(!e.handled) toast(e.message||'加载失败'); return; }
   if(!info || !info.gift){ toast('加载失败'); return; }
   const g = info.gift;
   const today = g.date||new Date().toISOString().slice(0,10);
@@ -709,7 +1697,7 @@ async function editGift(gid){
     <div class="card">
       <div class="hint" style="margin-top:0">${esc(g.name||'')} · ${esc(g.event||'')}</div>
       <label>方向</label>
-      <select id="egDir" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15px">
+      <select id="egDir" class="fsel">
         <option value="out" ${g.direction==='out'?'selected':''}>我送出</option>
         <option value="in" ${g.direction==='in'?'selected':''}>收到</option>
       </select>
@@ -717,31 +1705,74 @@ async function editGift(gid){
         <div><label>礼金（元）</label><input id="egAmount" type="text" inputmode="numeric" value="${g.amount}"></div>
         <div><label>茶钱（元）</label><input id="egTea" type="text" inputmode="numeric" value="${g.tea}"></div>
       </div>
-      <label>日期</label><input id="egDate" type="date" value="${today}">
+      ${amountPicker('egAmount')}
+      <label>日期</label><input id="egDate" type="date" value="${esc(today)}">
       <label>备注</label><input id="egNote" type="text" value="${esc(g.note||'')}">
-      <button id="egSave">保存修改</button>
-    </div>`);
+    </div>
+    <div class="sheet-save"><button id="egSave" type="button">保存修改</button></div>`);
+  bindAmountPresets();
   $('egSave').onclick = async ()=>{
-    const amount=parseInt($('egAmount').value||'0'), tea=parseInt($('egTea').value||'0');
+    let amount,tea;
+    try{ amount=moneyValue('egAmount'); tea=moneyValue('egTea'); }catch(e){ toast(e.message); return; }
     if(!(amount>0||tea>0)){ toast('金额不能为 0'); return; }
-    const d = await api('/api/gifts/'+gid, {method:'PUT', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({direction:$('egDir').value, amount, tea, gift_date:$('egDate').value,
-        note:$('egNote').value.trim(), event_id:g.event_id})});
-    if(!d.ok){ toast(d.msg||'修改失败'); return; }
-    toast('已修改'); closeSheet(); loadOverview();
-    if(_lastDetail && _lastDetail.kind==='event') showEvent(_lastDetail.id);
-    else if(_lastDetail && _lastDetail.kind==='person') showPerson(_lastDetail.id, _lastDetail.name);
-    else if(_lastDetail && _lastDetail.kind==='guest') openGuestRegister(_lastDetail.id, _lastDetail.title);
+    const btn=$('egSave'); btn.disabled=true; btn.textContent='保存中...';
+    try{
+      const d = await api('/api/gifts/'+gid, {method:'PUT', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({direction:$('egDir').value, amount, tea, gift_date:$('egDate').value,
+          note:$('egNote').value.trim(), event_id:g.event_id})});
+      if(!d.ok) throw new Error(d.msg||'修改失败');
+      toast('修改已保存'); closeSheet(); loadOverview();
+      if(_lastDetail && _lastDetail.kind==='event') showEvent(_lastDetail.id);
+      else if(_lastDetail && _lastDetail.kind==='person') showPerson(_lastDetail.id);
+      else if(_lastDetail && _lastDetail.kind==='guest') openGuestRegister(_lastDetail.id, _lastDetail.title);
+    }catch(e){ toast(e.message||'修改失败'); }
+    finally{ btn.disabled=false; btn.textContent='保存修改'; }
   };
 }
-function deleteGift(gid){
-  if(!confirm('确定删除这笔礼金记录？删除后不可恢复。')) return;
-  api('/api/gifts/'+gid, {method:'DELETE'}).then(d=>{
-    if(!d.ok){ toast('删除失败'); return; }
-    toast('已删除'); loadOverview();
-    if(_lastDetail && _lastDetail.kind==='event') showEvent(_lastDetail.id);
-    else if(_lastDetail && _lastDetail.kind==='person') showPerson(_lastDetail.id, _lastDetail.name);
-    else if(_lastDetail && _lastDetail.kind==='guest') openGuestRegister(_lastDetail.id, _lastDetail.title);
+function refreshLastDetail(){
+  if(_lastDetail && _lastDetail.kind==='event') showEvent(_lastDetail.id);
+  else if(_lastDetail && _lastDetail.kind==='person') showPerson(_lastDetail.id);
+  else if(_lastDetail && _lastDetail.kind==='guest') openGuestRegister(_lastDetail.id, _lastDetail.title);
+  else closeSheet();
+}
+async function deleteGift(gid){
+  let info;
+  try{ info=await api('/api/gift/'+gid); }
+  catch(e){ if(!e.handled) toast(e.message||'加载失败'); return; }
+  if(!info || !info.gift){ toast('没有找到这笔记录'); return; }
+  const g=info.gift;
+  openConfirm({
+    title:'删除这笔礼金？',
+    body:`将删除「${esc(g.name||'未填写姓名')}」在 ${esc(g.date||'未填日期')} 的这笔往来。`,
+    impact:[['金额',fmtMoney((g.amount||0)+(g.tea||0))],['事项',g.event||g.note||'未填写']],
+    confirmLabel:'确认删除这笔礼金',
+    onCancel:refreshLastDetail,
+    onConfirm:async()=>{
+      const current=_lastDetail?{..._lastDetail}:null;
+      const d = await api('/api/gifts/'+gid, {method:'DELETE'});
+      if(!d.ok) throw new Error('删除失败');
+      loadOverview();
+      if(current && current.kind==='event' && g.event_id===current.id && current.count<=1){
+        openConfirm({
+          title:'这场办事已经没有礼金了',
+          body:`「${esc(current.title)}」下面的最后一笔礼金已经删除。可以保留这场空办事，也可以现在一并删除。`,
+          impact:[['当前礼金','0 笔'],['办事名称',current.title]],
+          backupText:'如果一并删除这场办事，系统会再次备份当前账本。',
+          confirmLabel:'一并删除这场办事',
+          cancelLabel:'保留空事件',
+          onCancel:()=>showEvent(current.id),
+          onConfirm:async()=>{
+            const r=await api('/api/events/'+current.id,{method:'DELETE'});
+            if(!r.ok) throw new Error('删除办事失败');
+            closeSheet(); _lastDetail=null; toast('已删除这笔礼金和空办事');
+            loadOverview(); loadEvents(); loadPersons();
+          }
+        });
+      }else{
+        toast('已删除这笔记录');
+        if(_lastDetail) refreshLastDetail(); else closeSheet();
+      }
+    }
   });
 }
 let _lastDetail = null; // 记录当前打开的是哪种详情，便于编辑删除后刷新
@@ -750,94 +1781,155 @@ async function appendGuest(eid){
   if(d) openGuestRegister(eid, d.title);
 }
 
-// ---------- 事件详情：自家喜事显示登记/编辑/删除入口 ----------
+// ---------- 事件详情 ----------
 async function showEvent(eid){
-  const d = await api('/api/event/'+eid);
+  let d;
+  try{ d = await api('/api/event/'+eid); }
+  catch(e){ if(!e.handled) toast(e.message||'加载失败'); return; }
   if(!d || !d.gifts){ toast('加载失败'); return; }
-  _lastDetail = {kind:'event', id:eid};
-  $('eventDetailWrap').classList.remove('hidden');
-  const ownBadge = d.is_own?'<span class="own-badge">我家办的</span>':'';
-  let h = `<div class="card"><div class="row" style="align-items:center"><h2 style="margin:0">${esc(d.title)}${ownBadge}</h2>`+
-          `<button class="ghost small" style="flex:0 0 auto" onclick="$('eventDetailWrap').classList.add('hidden')">关闭</button></div>`+
-          `<div class="hint">${d.date||''} · ${d.count} 笔 · 合计 ${fmt(d.total)} 元</div>`+
-          `<div class="row" style="margin-top:10px">`+
-          (d.is_own?`<button class="small" onclick="appendGuest(${eid})">+ 追加来客</button>`:'')+
-          `<button class="ghost small" onclick="editEvent(${eid})">编辑酒席</button>`+
-          `<button class="mini-btn del" onclick="removeEvent(${eid})">删除酒席</button>`+
-          `</div></div>`+
-          '<div class="card"><table><tr><th>亲友</th><th>方向</th><th>金额(含茶)</th><th>备注</th><th>操作</th></tr>';
-  for(const g of d.gifts){
-    const tag = g.direction==='out'?'<span class="tag out">送出</span>':'<span class="tag in">收到</span>';
-    h += `<tr><td>${esc(g.name||'-')}</td><td>${tag}</td><td>${fmt(g.total)}</td><td>${esc(g.note||'-')}</td>`+
-         `<td><button class="mini-btn edit" onclick="editGift(${g.id})">改</button>`+
-         `<button class="mini-btn del" onclick="deleteGift(${g.id})">删</button></td></tr>`;
+  _lastDetail = {kind:'event', id:eid, count:d.count, title:d.title, total:d.total};
+  const ownBadge = d.is_own?'<span class="own-badge">我家办事</span>':'';
+  let h = `<div class="detail-card">
+    <div class="detail-summary">${ownBadge} ${esc(d.date||'日期未填')} · ${fmt(d.count)} 笔 · 合计 ${fmtMoney(d.total)}</div>
+    <div class="detail-actions">
+      ${d.is_own?`<button type="button" class="small" onclick="appendGuest(${eid})">＋ 追加来客</button>`:''}
+      <button type="button" class="ghost small" onclick="editEvent(${eid})">编辑</button>
+      <button type="button" class="mini-btn del" onclick="removeEvent(${eid})">删除</button>
+    </div>
+  </div>`;
+  if(!d.gifts.length){
+    h+='<div class="empty-state" style="padding:26px 16px"><strong>这场办事还没有礼金记录</strong><p>可以点击“追加来客”开始登记。</p></div>';
+  }else{
+    h+='<div class="card"><h2 style="margin-top:0">往来明细</h2><div class="record-list">'+d.gifts.map(g=>{
+      const tag=g.direction==='out'?'<span class="tag out">送出</span>':'<span class="tag in">收到</span>';
+      return `<div class="record-row">
+        <div class="record-main"><strong>${esc(g.name||'未填写姓名')}</strong>${tag}</div>
+        <div class="record-amount">${fmtMoney(g.total)}</div>
+        <div class="record-note">${esc(g.note||'没有备注')}</div>
+        <div class="record-actions">
+          <button type="button" class="mini-btn edit" onclick="editGift(${g.id})">修改</button>
+          <button type="button" class="mini-btn del" onclick="deleteGift(${g.id})">删除</button>
+        </div>
+      </div>`;
+    }).join('')+'</div></div>';
   }
-  h += '</table></div>';
-  $('eventDetailWrap').innerHTML = h;
-  $('eventDetailWrap').scrollIntoView({behavior:'smooth'});
+  openSheet(d.title, h);
 }
 async function editEvent(eid){
-  const d = await api('/api/event/'+eid);
+  let d;
+  try{ d = await api('/api/event/'+eid); }
+  catch(e){ if(!e.handled) toast(e.message||'加载失败'); return; }
   if(!d) return;
-  openSheet('编辑酒席信息', `
+  openSheet('编辑办事信息', `
     <div class="card">
-      <label>酒席名称</label><input id="eeTitle" type="text" value="${esc(d.title)}">
+      <label>办事名称</label><input id="eeTitle" type="text" value="${esc(d.title)}">
       <label>类型</label>${typeSelect('eeType', d.event_type||'其他')}
-      <label>日期</label><input id="eeDate" type="date" value="${d.date||''}">
+      <label>日期</label><input id="eeDate" type="date" value="${esc(d.date||'')}">
       <label>备注</label><input id="eeNote" type="text" value="${esc(d.event_note||'')}">
-      <button id="eeSave">保存</button>
-    </div>`);
+      ${d.count?`<label class="check-row"><input id="eeSyncDates" type="checkbox" checked>
+        <span><strong>同时更新本场礼金日期</strong><small>下面 ${fmt(d.count)} 笔礼金会一起改成这个日期。</small></span></label>`:''}
+    </div>
+    <div class="sheet-save"><button id="eeSave" type="button">保存</button></div>`);
   $('eeSave').onclick = async ()=>{
-    const r = await api('/api/events/'+eid, {method:'PUT', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({title:$('eeTitle').value.trim(), event_type:$('eeType').value,
-        event_date:$('eeDate').value, note:$('eeNote').value.trim()})});
-    if(!r.ok){ toast(r.msg||'保存失败'); return; }
-    toast('已保存'); closeSheet(); showEvent(eid); loadOverview();
+    const btn=$('eeSave'); btn.disabled=true; btn.textContent='保存中...';
+    try{
+      const r = await api('/api/events/'+eid, {method:'PUT', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({title:$('eeTitle').value.trim(), event_type:$('eeType').value,
+          event_date:$('eeDate').value, note:$('eeNote').value.trim(),
+          sync_gift_dates:$('eeSyncDates')?$('eeSyncDates').checked:false})});
+      if(!r.ok) throw new Error(r.msg||'保存失败');
+      toast('修改已保存'); closeSheet(); showEvent(eid); loadOverview();
+    }catch(e){ toast(e.message||'保存失败'); }
+    finally{ btn.disabled=false; btn.textContent='保存'; }
   };
 }
 function removeEvent(eid){
-  const cnt = (document.querySelectorAll('#eventDetailWrap tbody tr')||[]).length;
-  if(!confirm('确定删除这场酒席？其下所有礼金记录也会一并删除，不可恢复。')) return;
-  api('/api/events/'+eid, {method:'DELETE'}).then(d=>{
-    if(!d.ok){ toast('删除失败'); return; }
-    toast('已删除酒席'); $('eventDetailWrap').classList.add('hidden');
-    loadOverview(); loadEvents(); loadPersons();
+  const detail=(_lastDetail && _lastDetail.kind==='event' && _lastDetail.id===eid) ? _lastDetail : {};
+  openConfirm({
+    title:'删除这场办事？',
+    body:`将删除「${esc(detail.title||'这场办事')}」以及下面的全部礼金记录。`,
+    impact:[['礼金记录',`${fmt(detail.count||0)} 笔`],['金额合计',fmtMoney(detail.total||0)]],
+    backupText:'删除前会自动备份当前整个账本，备份保存在 backups 目录。',
+    confirmLabel:'确认删除这场办事',
+    onCancel:()=>showEvent(eid),
+    onConfirm:async()=>{
+      const d=await api('/api/events/'+eid,{method:'DELETE'});
+      if(!d.ok) throw new Error('删除失败');
+      closeSheet(); _lastDetail=null; toast('已删除这场办事');
+      loadOverview(); loadEvents(); loadPersons();
+    }
   });
 }
 
 // ---------- 亲友往来详情：加编辑删除 ----------
-async function showPerson(hid, name){
-  const d = await api('/api/person/'+hid);
+async function showPerson(hid){
+  let d;
+  try{ d = await api('/api/person/'+hid); }
+  catch(e){ if(!e.handled) toast(e.message||'加载失败'); return; }
   if(!d || !d.gifts){ toast('加载失败'); return; }
-  _lastDetail = {kind:'person', id:hid, name};
-  $('personDetailWrap').classList.remove('hidden');
-  const netColor = d.net>0?'in':(d.net<0?'out':'');
-  let h = `<div class="card"><div class="row" style="align-items:center"><h2 style="margin:0">${esc(d.name)} 的往来</h2>`+
-          `<div style="flex:0 0 auto;display:flex;gap:6px">`+
-          `<button class="ghost small" onclick="openMergeHousehold(${hid})">合并户</button>`+
-          `<button class="mini-btn del" style="font-size:13px;padding:5px 10px" onclick="confirmDeleteHousehold(${hid})">删除户</button>`+
-          `<button class="ghost small" onclick="$('personDetailWrap').classList.add('hidden')">关闭</button></div></div>`+
-          `<div class="hint" style="margin-top:8px">共 ${d.count} 笔 · 我送出 <span class="out">${fmt(d.out_amt)}</span> · 对方送来 <span class="in">${fmt(d.in_amt)}</span> · 净额 <b class="${netColor}">${fmt(d.net)}</b></div>`+
-          '</div><div class="card"><table><tr><th>日期</th><th>方向</th><th>事项</th><th>金额(含茶)</th><th>操作</th></tr>';
-  for(const g of d.gifts){
-    const tag = g.direction==='out'?'<span class="tag out">送出</span>':'<span class="tag in">收到</span>';
-    const note = (g.event||'')+(g.note?('·'+g.note):'');
-    h += `<tr><td>${g.date||'-'}</td><td>${tag}</td><td>${esc(note)||'-'}</td><td>${fmt(g.total)}</td>`+
-         `<td><button class="mini-btn edit" onclick="editGift(${g.id})">改</button>`+
-         `<button class="mini-btn del" onclick="deleteGift(${g.id})">删</button></td></tr>`;
+  _lastDetail = {kind:'person', id:hid, name:d.name, count:d.count};
+  const netTone=d.net>0?'out':(d.net<0?'in':'');
+  let h = `<div class="detail-card">
+    <div class="detail-summary">共 ${fmt(d.count)} 笔 · 我送出 <b class="out">${fmtMoney(d.out_amt)}</b> · 收到 <b class="in">${fmtMoney(d.in_amt)}</b><br><b class="${netTone}">${netPhrase(d.net)}</b></div>
+    <div class="detail-actions">
+      <button type="button" class="ghost small" onclick="openRenameHousehold(${hid})">修改姓名</button>
+      <button type="button" class="ghost small" onclick="openMergeHousehold(${hid})">合并到其他户</button>
+      <button type="button" class="mini-btn del" onclick="confirmDeleteHousehold(${hid})">删除这一户</button>
+    </div>
+  </div>`;
+  if(!d.gifts.length){
+    h+='<div class="empty-state" style="padding:26px 16px"><strong>这一户还没有往来记录</strong><p>可以返回首页补记一笔。</p></div>';
+  }else{
+    h+='<div class="card"><h2 style="margin-top:0">往来记录</h2><div class="record-list">'+d.gifts.map(g=>{
+      const tag=g.direction==='out'?'<span class="tag out">送出</span>':'<span class="tag in">收到</span>';
+      const note=[g.event,g.note].filter(Boolean).join(' · ');
+      return `<div class="record-row">
+        <div class="record-main"><strong>${esc(g.date||'日期未填')}</strong>${tag}</div>
+        <div class="record-amount">${fmtMoney(g.total)}</div>
+        <div class="record-note">${esc(note||'没有备注')}</div>
+        <div class="record-actions">
+          <button type="button" class="mini-btn edit" onclick="editGift(${g.id})">修改</button>
+          <button type="button" class="mini-btn del" onclick="deleteGift(${g.id})">删除</button>
+        </div>
+      </div>`;
+    }).join('')+'</div></div>';
   }
-  h += '</table></div>';
-  $('personDetailWrap').innerHTML = h;
-  $('personDetailWrap').scrollIntoView({behavior:'smooth'});
+  openSheet(`${d.name} 的往来`, h);
 }
 
-// 合并亲友户：把当前户的所有往来记录转到另一个户（如同一家的两件喜事记成了两个人）
+function openRenameHousehold(hid){
+  const current=recentRecords.find(g=>g.hid===hid)?.name
+    || (allPersons.find(p=>p.hid===hid)||{}).name || (_lastDetail?.kind==='person'?_lastDetail.name:'');
+  openSheet('修改亲友姓名', `
+    <div class="card">
+      <label>新的亲友姓名</label>
+      <input id="renameHouseholdInput" type="text" value="${esc(current)}" placeholder="输入新姓名" autocomplete="off">
+      <div class="hint">相关联的“赴某家·事由”事件标题也会同步更新。</div>
+    </div>
+    <div class="sheet-save"><button id="renameHouseholdSave" type="button">保存新姓名</button></div>`);
+  $('renameHouseholdInput').focus();
+  $('renameHouseholdSave').onclick=async()=>{
+    const name=$('renameHouseholdInput').value.trim();
+    if(!name){ toast('请填写新的姓名'); return; }
+    const btn=$('renameHouseholdSave'); btn.disabled=true; btn.textContent='保存中...';
+    try{
+      const r=await api('/api/households/'+hid+'/rename',{method:'POST',
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});
+      if(!r.ok) throw new Error(r.msg||'改名失败');
+      toast(`已改为「${r.new_name}」`);
+      loadOverview(); loadPersons(); loadEvents();
+      showPerson(hid);
+    }catch(e){ toast(e.message||'改名失败'); btn.disabled=false; btn.textContent='保存新姓名'; }
+  };
+}
+
+// 合并亲友户：把当前户的所有往来记录转到另一个户
 async function openMergeHousehold(fromHid){
   const fromName = (_lastDetail && _lastDetail.kind==='person') ? _lastDetail.name : '';
   openSheet('合并亲友户', `
     <div class="notice">
       把「${esc(fromName)}」名下的全部往来记录，转到另一个户。<br>
-      适用于同一家的两件喜事被记成了家里两个人的名字，实际是一户的情况。<br>
+      适用于同一家的两次办事被记成了家里两个人的名字，实际是一户的情况。<br>
       <b>合并后本户会被删除，所有礼金记录（金额不合并、条数不变）归到目标户。操作前会自动备份。</b>
     </div>
     <div class="card">
@@ -848,58 +1940,68 @@ async function openMergeHousehold(fromHid){
         <div id="mgList" class="ac-list"></div>
       </div>
       <div class="hint">输入即搜索已有户，从列表中点选；这里不能新建户。</div>
-      <div class="row" style="margin-top:12px">
-        <button id="mgConfirm">确认合并</button>
-        <button id="mgCancel" class="ghost">取消</button>
-      </div>
-    </div>`);
+    </div>
+    <div class="sheet-save"><button id="mgConfirm" type="button">继续合并</button></div>`);
   bindAutocomplete('mgName','mgList','mgHid', false);
-  $('mgCancel').onclick = ()=>closeSheet();
   $('mgConfirm').onclick = ()=>{
     const toHid = parseInt($('mgHid').value||'0');
     const toName = $('mgName').value.trim();
     if(!toHid){ toast('请从列表中点选一个已存在的户'); return; }
     if(toHid===fromHid){ toast('不能合并到自己'); return; }
-    if(!confirm(`确认把「${fromName}」的全部往来合并到「${toName}」？\n本户将被删除，操作不可撤销（已自动备份）。`)) return;
-    (async ()=>{
-      const btn=$('mgConfirm'); btn.disabled=true; btn.textContent='合并中...';
-      try{
+    openConfirm({
+      title:'合并亲友户？',
+      body:`把「${esc(fromName)}」的所有往来转到「${esc(toName)}」，源户随后删除。`,
+      impact:[['源户',fromName],['合并到',toName],['礼金记录','笔数、金额保持不变']],
+      backupText:'合并前会自动备份当前账本。',
+      confirmLabel:'确认合并并删除源户',
+      cancelLabel:'先不合并',
+      onCancel:()=>showPerson(fromHid),
+      onConfirm:async()=>{
         const r = await api('/api/households/merge', {method:'POST', headers:{'Content-Type':'application/json'},
           body:JSON.stringify({from_hid:fromHid, to_hid:toHid})});
         if(!r.ok) throw new Error(r.msg||'合并失败');
-        closeSheet();
-        $('personDetailWrap').classList.add('hidden');
-        toast(`已合并 ${r.gifts} 笔记录到「${r.to_name}」`);
+        closeSheet(); _lastDetail=null;
+        toast(`已合并 ${fmt(r.gifts)} 笔记录到「${r.to_name}」`);
         loadOverview(); loadPersons(); loadEvents();
-      }catch(e){ toast(e.message||'合并失败'); btn.disabled=false; btn.textContent='确认合并'; }
-    })();
+      }
+    });
   };
 }
 
 // 删除亲友户：二次确认，删除该户及其名下所有礼金记录
 async function confirmDeleteHousehold(hid){
-  const name = (_lastDetail && _lastDetail.kind==='person') ? _lastDetail.name : '';
-  const d = await api('/api/person/'+hid);
-  const cnt = (d && d.gifts) ? d.gifts.length : 0;
-  if(!confirm(`确定删除「${name}」这一户吗？\n\n将同时删除该户名下全部 ${cnt} 笔礼金记录，删除后无法恢复（已自动备份数据库）。\n\n如果只是想把这个户并入另一户，请改用「合并户」。`)) return;
-  if(!confirm(`再次确认：真的要永久删除「${name}」及这 ${cnt} 笔记录吗？`)) return;
-  try{
-    const r = await api('/api/households/'+hid, {method:'DELETE'});
-    if(!r.ok) throw new Error(r.msg||'删除失败');
-    closeSheet();
-    $('personDetailWrap').classList.add('hidden');
-    toast(`已删除「${r.name}」及 ${r.gifts} 笔记录`);
-    loadOverview(); loadPersons(); loadEvents();
-  }catch(e){ toast(e.message||'删除失败'); }
+  let d;
+  try{ d=await api('/api/person/'+hid); }
+  catch(e){ if(!e.handled) toast(e.message||'加载失败'); return; }
+  if(!d || !d.gifts){ toast('没有找到这一户'); return; }
+  const total=d.gifts.reduce((sum,g)=>sum+g.total,0);
+  openConfirm({
+    title:'删除这一户？',
+    body:`将删除「${esc(d.name)}」以及名下全部礼金记录。如果只是同一户用了两个名字，请改用“合并到其他户”。`,
+    impact:[['亲友户',d.name],['礼金记录',`${fmt(d.count)} 笔`],['金额合计',fmtMoney(total)]],
+    backupText:'删除前会自动备份当前账本。',
+    confirmLabel:'确认删除这一户',
+    onCancel:()=>showPerson(hid),
+    onConfirm:async()=>{
+      const r = await api('/api/households/'+hid, {method:'DELETE'});
+      if(!r.ok) throw new Error(r.msg||'删除失败');
+      closeSheet(); _lastDetail=null;
+      toast(`已删除「${r.name}」及 ${fmt(r.gifts)} 笔记录`);
+      loadOverview(); loadPersons(); loadEvents();
+    }
+  });
 }
 // ---------- 设置：修改密码 / 注销 / 清空数据 ----------
 function backToLogin(){
   closeSheet();
   $('mainView').classList.add('hidden');
+  $('mainNav').classList.add('hidden');
+  $('btnAbout').classList.add('hidden');
+  $('btnSettings').classList.add('hidden');
   $('loginView').classList.remove('hidden');
   $('lgUser').value = '';
   $('lgPass').value = '';
-  $('previewResult').classList.add('hidden');
+  resetImportWizard(true);
   $('personDetailWrap').classList.add('hidden');
   $('eventDetailWrap').classList.add('hidden');
   previewToken = null; previewData = null; allPersons = []; _lastDetail = null;
@@ -908,12 +2010,19 @@ $('btnSettings').onclick = ()=>{
   openSheet('设置', `
     <div class="card">
       <h2 style="margin-top:0">修改密码</h2>
-      <div class="hint" style="margin-top:0">修改后新密码立即生效，当前登录状态不受影响。下次登录请用新密码。</div>
+      <div class="hint" style="margin-top:0">修改后所有设备会退出，需要用新密码重新登录一次。</div>
       <label>原密码</label><input id="pwOld" type="password" placeholder="请输入当前密码" autocomplete="current-password">
-      <label>新密码</label><input id="pwNew" type="password" placeholder="请输入新密码（建议 6 位以上）" autocomplete="new-password">
+      <label>新密码</label><input id="pwNew" type="password" placeholder="请输入新密码（至少 8 位）" autocomplete="new-password">
       <label>确认新密码</label><input id="pwNew2" type="password" placeholder="再输入一次新密码" autocomplete="new-password">
       <button id="pwSave">确认修改</button>
       <div class="hint" style="margin-top:10px">忘记原密码无法自行修改，需在数据库中重置。日常使用请牢记新密码。</div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">显示</h2>
+      <label class="check-row">
+        <input id="seniorToggle" type="checkbox">
+        <span><strong>大字号模式</strong><small>放大主要文字和按钮，适合手机距离较远或长辈使用。</small></span>
+      </label>
     </div>
     <div class="card">
       <h2 style="margin-top:0">注销登录</h2>
@@ -927,7 +2036,7 @@ $('btnSettings').onclick = ()=>{
     </div>
     <div class="danger">
       <h2 style="margin-top:0;color:inherit">清空所有数据</h2>
-      此操作会永久删除全部亲友户、酒席事件和礼金记录，并清空所有人的登录状态，<b>不可恢复</b>。<br>
+      此操作会永久删除全部亲友户、办事记录和礼金记录，并清空所有人的登录状态，<b>不可恢复</b>。<br>
       清空前系统会自动备份数据库（备份在 30 天后自动移入回收站）。<br>
       <b>清空后，账号密码将重置为 admin / 123456。</b>
     </div>
@@ -938,19 +2047,24 @@ $('btnSettings').onclick = ()=>{
       <button id="btnClearCancel" class="ghost">取消</button>
     </div>`);
   // 修改密码
+  $('seniorToggle').checked=document.documentElement.classList.contains('senior');
+  $('seniorToggle').onchange=()=>{
+    applySeniorMode($('seniorToggle').checked);
+    toast($('seniorToggle').checked?'已开启大字号模式':'已恢复标准字号');
+  };
   $('pwSave').onclick = async ()=>{
     const oldPw = $('pwOld').value, newPw = $('pwNew').value, newPw2 = $('pwNew2').value;
     if(!oldPw){ toast('请输入原密码'); return; }
     if(!newPw){ toast('请输入新密码'); return; }
+    if(newPw.length<8){ toast('新密码至少需要 8 位'); return; }
     if(newPw !== newPw2){ toast('两次输入的新密码不一致'); return; }
     const btn = $('pwSave'); btn.disabled = true; btn.textContent = '修改中...';
     try{
       const d = await api('/api/change-password', {method:'POST', headers:{'Content-Type':'application/json'},
         body:JSON.stringify({old:oldPw, new:newPw})});
       if(!d.ok){ toast(d.msg||'修改失败'); return; }
-      toast(d.msg||'密码已修改');
-      $('pwOld').value=''; $('pwNew').value=''; $('pwNew2').value='';
-      closeSheet();
+      backToLogin();
+      toast('密码已修改，请用新密码重新登录');
     }catch(e){ toast(e.message||'修改失败'); }
     finally{ btn.disabled=false; btn.textContent='确认修改'; }
   };
@@ -972,22 +2086,32 @@ $('btnSettings').onclick = ()=>{
   $('btnClearCancel').onclick = ()=>{ $('clearConfirm').value=''; closeSheet(); };
   $('btnClear').onclick = async ()=>{
     if($('clearConfirm').value.trim() !== '清空'){ toast('请输入「清空」两个字以确认'); return; }
-    if(!confirm('最后确认：真的要清空所有数据吗？\n\n全部亲友、酒席和礼金记录将被永久删除，账号密码将重置为 admin / 123456。\n\n清空前会自动备份。')) return;
-    const btn = $('btnClear'); btn.disabled = true; btn.textContent = '清空中...';
-    try{
-      const d = await api('/api/clear-all', {method:'POST'});
-      if(!d.ok){ toast(d.msg||'清空失败'); return; }
-      const c = d.counts||{};
-      backToLogin();
-      toast(`已清空：${c.households||0} 户 / ${c.events||0} 场 / ${c.gifts||0} 笔。账号密码已重置为 admin / 123456`);
-    }catch(e){ toast(e.message||'清空失败'); }
-    finally{ btn.disabled=false; btn.textContent='确认清空所有数据'; }
+    openConfirm({
+      title:'清空全部账本？',
+      body:'全部亲友、办事和礼金记录都会永久删除，登录账号将重置为 admin / 123456。',
+      impact:[['影响范围','亲友、办事、礼金与登录状态'],['密码','重置为 123456']],
+      backupText:'执行前会自动备份当前整个账本。',
+      confirmLabel:'确认清空全部数据',
+      cancelLabel:'先不清空',
+      onCancel:()=>$('btnSettings').click(),
+      onConfirm:async()=>{
+        const d = await api('/api/clear-all', {method:'POST'});
+        if(!d.ok) throw new Error(d.msg||'清空失败');
+        const c = d.counts||{};
+        backToLogin();
+        toast(`已清空：${c.households||0} 户 / ${c.events||0} 场 / ${c.gifts||0} 笔。账号密码已重置为 admin / 123456`);
+      }
+    });
   };
 };
 
 // 自动恢复登录态，并默认加载概览
 api('/api/me').then(d=>{
-  if(d.user){ $('loginView').classList.add('hidden'); $('mainView').classList.remove('hidden'); loadOverview(); }
+  if(d.user) enterApp(d.user,false);
+}).catch(()=>{});
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && !$('sheetOverlay').classList.contains('hidden')) closeSheet();
 });
 </script>
 </body>

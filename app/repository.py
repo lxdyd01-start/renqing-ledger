@@ -1,11 +1,12 @@
 """入库逻辑：把解析后的礼金记录写入数据库，支持相似名合并决定，入库前自动备份。"""
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter
 from datetime import datetime
 
 from .db import get_conn, transaction, now_str, backup_db
 from .importer import ParsedGift
+from .naming import event_occasion, outgoing_event_title
 
 
 def _resolve_name(name: str, merge_map: dict[str, str]) -> str:
@@ -24,8 +25,47 @@ def existing_gift_count() -> int:
         return conn.execute("SELECT COUNT(*) AS n FROM gifts").fetchone()["n"]
 
 
+def _gift_identity(name: str, direction: str, amount: int, tea: int,
+                   gift_date: str | None, event_title: str | None, note: str | None) -> tuple:
+    occasion = event_occasion(event_title) if direction == "out" else str(event_title or "").strip()
+    return (
+        name, direction, int(amount), int(tea), gift_date or "", occasion, note or "",
+    )
+
+
+def _existing_identities(conn) -> Counter:
+    rows = conn.execute(
+        "SELECT h.name,g.direction,g.amount,g.tea_amount,g.gift_date,g.note,e.title AS event_title "
+        "FROM gifts g JOIN households h ON h.id=g.household_id "
+        "LEFT JOIN events e ON e.id=g.event_id"
+    ).fetchall()
+    return Counter(
+        _gift_identity(r["name"], r["direction"], r["amount"], r["tea_amount"],
+                       r["gift_date"], r["event_title"], r["note"])
+        for r in rows
+    )
+
+
+def analyze_import_duplicates(gifts: list[ParsedGift],
+                              merge_map: dict[str, str] | None = None) -> dict:
+    """比较待导入记录与现有账本，返回可跳过的完全相同记录数。"""
+    merge_map = merge_map or {}
+    with get_conn() as conn:
+        existing = _existing_identities(conn)
+    matching = 0
+    for g in gifts:
+        name = _resolve_name(g.name, merge_map)
+        title = outgoing_event_title(name, g.event_title) if g.direction == "out" else g.event_title
+        identity = _gift_identity(name, g.direction, g.amount, g.tea, g.gift_date, title, g.note)
+        if existing[identity] > 0:
+            existing[identity] -= 1
+            matching += 1
+    return {"matching_rows": matching, "existing_rows": sum(existing.values()) + matching}
+
+
 def commit_import(gifts: list[ParsedGift], merge_map: dict[str, str] | None,
-                  recorded_by: int | None, do_backup: bool = True) -> dict:
+                  recorded_by: int | None, do_backup: bool = True,
+                  skip_duplicates: bool = True) -> dict:
     """把解析记录写入数据库。返回统计信息。"""
     merge_map = merge_map or {}
     backup_path = backup_db() if do_backup else None
@@ -36,15 +76,32 @@ def commit_import(gifts: list[ParsedGift], merge_map: dict[str, str] | None,
     created_households = 0
     created_events = 0
     inserted = 0
+    skipped_duplicates = 0
 
     with transaction() as conn:
         # 载入已有户
         for row in conn.execute("SELECT id,name FROM households"):
             household_ids[row["name"]] = row["id"]
+        existing_identities = _existing_identities(conn)
 
         for g in gifts:
             name = _resolve_name(g.name, merge_map)
             if not name:
+                continue
+            if g.direction == "out":
+                title = outgoing_event_title(name, g.event_title)
+                occasion = event_occasion(g.event_title)
+                ekey = ("out", name, occasion, g.gift_date or "")
+                etype = g.event_type or _guess_event_type(occasion)
+            else:
+                title = g.event_title or "收礼"
+                ekey = ("in", title, g.gift_date or "")
+                etype = g.event_type or "其他"
+
+            identity = _gift_identity(name, g.direction, g.amount, g.tea, g.gift_date, title, g.note)
+            if skip_duplicates and existing_identities[identity] > 0:
+                existing_identities[identity] -= 1
+                skipped_duplicates += 1
                 continue
 
             # 户：同名归同一户
@@ -58,41 +115,37 @@ def commit_import(gifts: list[ParsedGift], merge_map: dict[str, str] | None,
             hid = household_ids[name]
 
             # 事件：吃酒表按"姓名+事由+日期"建事件；收到表按事件标题+日期建事件
-            if g.direction == "out":
-                etitle = g.event_title or "外出随礼"
-                title = f"赴{name}家·{etitle}"
-                ekey = ("out", name, etitle, g.gift_date or "")
-                etype = g.event_type or _guess_event_type(etitle)
-            else:
-                title = g.event_title or "收礼"
-                ekey = ("in", title, g.gift_date or "")
-                etype = g.event_type or "其他"
-
             if ekey not in event_ids:
+                event_source = "xls:" + "|".join(str(x) for x in ekey)
                 row = conn.execute(
                     "SELECT id FROM events WHERE source=? ORDER BY id LIMIT 1",
-                    ("xls:" + "|".join(str(x) for x in ekey),),
+                    (event_source,),
                 ).fetchone()
                 if row:
                     event_ids[ekey] = row["id"]
+                    if g.event_is_own is not None:
+                        conn.execute("UPDATE events SET is_own=? WHERE id=?", (int(g.event_is_own), row["id"]))
+                    if g.event_note:
+                        conn.execute("UPDATE events SET note=? WHERE id=?", (g.event_note, row["id"]))
                 else:
+                    is_own = int(g.event_is_own) if g.event_is_own is not None else 0
                     cur = conn.execute(
-                        "INSERT INTO events (title,event_type,event_date,host_household_id,source,note,created_at) "
-                        "VALUES (?,?,?,?,?,?,?)",
+                        "INSERT INTO events (title,event_type,event_date,host_household_id,is_own,source,note,created_at) "
+                        "VALUES (?,?,?,?,?,?,?,?)",
                         (title, etype, g.gift_date, hid if g.direction == "in" else None,
-                         "xls:" + "|".join(str(x) for x in ekey),
-                         f"历史导入·{g.sheet}", ts),
+                         is_own, event_source, g.event_note or f"历史导入·{g.sheet}", ts),
                     )
                     event_ids[ekey] = cur.lastrowid
                     created_events += 1
             eid = event_ids[ekey]
 
             # 每条礼金记录独立入库，不合并
+            gift_source = g.source or f"xls:{g.sheet}#{g.excel_row}"
             conn.execute(
                 "INSERT INTO gifts (event_id,household_id,direction,amount,tea_amount,gift_date,note,recorded_by,source,created_at) "
                 "VALUES (?,?,?,?,?,?,?,?,?,?)",
                 (eid, hid, g.direction, g.amount, g.tea, g.gift_date,
-                 g.note or None, recorded_by, f"xls:{g.sheet}#{g.excel_row}", ts),
+                 g.note or None, recorded_by, gift_source, ts),
             )
             inserted += 1
 
@@ -101,6 +154,7 @@ def commit_import(gifts: list[ParsedGift], merge_map: dict[str, str] | None,
         "households": created_households,
         "events": created_events,
         "gifts": inserted,
+        "skipped_duplicates": skipped_duplicates,
     }
 
 
@@ -121,6 +175,33 @@ def _guess_event_type(reason: str) -> str:
     if any(k in reason for k in ("乔迁", "搬家", "新居")):
         return "乔迁"
     return "其他"
+
+
+def _validate_date(value: str | None, label: str = "日期") -> str | None:
+    if not value:
+        return None
+    try:
+        datetime.strptime(value, "%Y-%m-%d")
+    except ValueError as exc:
+        raise ValueError(f"{label}格式不正确") from exc
+    return value
+
+
+def recent_gifts(limit: int = 5) -> list[dict]:
+    """首页最近记账，按录入时间和礼金 ID 倒序。"""
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT g.id,g.household_id AS hid,g.event_id,g.direction,g.amount,g.tea_amount,"
+            "g.gift_date,g.note,e.title AS event_title,h.name FROM gifts g "
+            "JOIN households h ON h.id=g.household_id LEFT JOIN events e ON e.id=g.event_id "
+            "ORDER BY COALESCE(g.gift_date,'') DESC, g.id DESC LIMIT ?",
+            (max(1, min(int(limit), 20)),),
+        ).fetchall()
+        return [{
+            "id": r["id"], "hid": r["hid"], "event_id": r["event_id"], "name": r["name"],
+            "direction": r["direction"], "total": r["amount"] + r["tea_amount"],
+            "date": r["gift_date"], "note": r["note"], "event": r["event_title"],
+        } for r in rows]
 
 
 def stats_overview() -> dict:
@@ -294,6 +375,42 @@ def ensure_household(name: str, note: str | None = None) -> int:
         return cur.lastrowid
 
 
+def rename_household(hid: int, new_name: str) -> dict:
+    """修改亲友户名，并同步手工/历史送出事件标题。"""
+    new_name = (new_name or "").strip()
+    if not new_name:
+        raise ValueError("姓名不能为空")
+    with transaction() as conn:
+        row = conn.execute("SELECT id,name FROM households WHERE id=?", (hid,)).fetchone()
+        if not row:
+            raise ValueError("没有找到这一户")
+        old_name = row["name"]
+        if old_name == new_name:
+            return {"hid": hid, "old_name": old_name, "new_name": new_name, "events": 0}
+        duplicate = conn.execute(
+            "SELECT id FROM households WHERE name=? AND id<>? LIMIT 1", (new_name, hid)
+        ).fetchone()
+        if duplicate:
+            raise ValueError("已经有同名亲友户，可以改用合并")
+        conn.execute("UPDATE households SET name=? WHERE id=?", (new_name, hid))
+        events = conn.execute(
+            "SELECT id,title,event_date,source FROM events "
+            "WHERE is_own=0 AND title LIKE '赴%家·%'"
+        ).fetchall()
+        changed = 0
+        for event in events:
+            title = outgoing_event_title(new_name, event["title"])
+            old_prefix = f"赴{old_name}家·"
+            if not str(event["title"]).startswith(old_prefix):
+                continue
+            source = event["source"]
+            if source and source.startswith("xls:out|"):
+                source = f"xls:out|{new_name}|{event_occasion(event['title'])}|{event['event_date'] or ''}"
+            conn.execute("UPDATE events SET title=?,source=? WHERE id=?", (title, source, event["id"]))
+            changed += 1
+        return {"hid": hid, "old_name": old_name, "new_name": new_name, "events": changed}
+
+
 def merge_households(from_hid: int, to_hid: int) -> dict:
     """把源户的所有往来记录、成员、事件主家转移到目标户，然后删除源户。
 
@@ -340,10 +457,11 @@ def delete_household(hid: int) -> dict | None:
 
 def create_own_event(title: str, event_type: str, event_date: str | None,
                      note: str | None, recorded_by: int | None) -> int:
-    """我家办喜事：新建一场酒席（is_own=1）。"""
+    """我家办事：新建一场酒席（is_own=1）。"""
     title = (title or "").strip()
     if not title:
         raise ValueError("酒席名称不能为空")
+    event_date = _validate_date(event_date, "办事日期")
     with transaction() as conn:
         cur = conn.execute(
             "INSERT INTO events (title,event_type,event_date,is_own,source,note,created_at) "
@@ -355,7 +473,7 @@ def create_own_event(title: str, event_type: str, event_date: str | None,
 
 def add_gift(hid: int, direction: str, amount: int, tea: int,
              gift_date: str | None, event_id: int | None, note: str | None,
-             recorded_by: int | None) -> int:
+             recorded_by: int | None, reason: str | None = None) -> int:
     """记一笔礼金（收到或送出）。"""
     if direction not in ("in", "out"):
         raise ValueError("方向不正确")
@@ -363,9 +481,35 @@ def add_gift(hid: int, direction: str, amount: int, tea: int,
     tea = int(tea or 0)
     if amount < 0 or tea < 0:
         raise ValueError("金额不能为负数")
+    if amount > 100_000_000 or tea > 100_000_000:
+        raise ValueError("金额填写过大")
     if amount == 0 and tea == 0:
         raise ValueError("金额不能为 0")
+    gift_date = _validate_date(gift_date, "礼金日期")
     with transaction() as conn:
+        household = conn.execute("SELECT name FROM households WHERE id=?", (hid,)).fetchone()
+        if not household:
+            raise ValueError("没有找到对应的亲友户")
+        if event_id is not None:
+            event = conn.execute("SELECT id FROM events WHERE id=?", (event_id,)).fetchone()
+            if not event:
+                raise ValueError("没有找到对应的事件")
+        elif direction == "out" and (reason or "").strip():
+            title = outgoing_event_title(household["name"], reason)
+            existing = conn.execute(
+                "SELECT id FROM events WHERE source='manual:out' AND title=? AND event_date IS ? ORDER BY id LIMIT 1",
+                (title, gift_date or None),
+            ).fetchone()
+            if existing:
+                event_id = existing["id"]
+            else:
+                cur = conn.execute(
+                    "INSERT INTO events (title,event_type,event_date,is_own,source,note,created_at) "
+                    "VALUES (?,?,?,0,?,?,?)",
+                    (title, _guess_event_type(event_occasion(reason)), gift_date or None,
+                     "manual:out", None, now_str()),
+                )
+                event_id = cur.lastrowid
         cur = conn.execute(
             "INSERT INTO gifts (event_id,household_id,direction,amount,tea_amount,gift_date,note,recorded_by,source,created_at) "
             "VALUES (?,?,?,?,?,?,?,?,?,?)",
@@ -378,16 +522,29 @@ def add_gift(hid: int, direction: str, amount: int, tea: int,
 def update_gift(gid: int, direction: str, amount: int, tea: int,
                 gift_date: str | None, note: str | None, event_id: int | None) -> bool:
     """修改一笔礼金。"""
+    if direction not in ("in", "out"):
+        raise ValueError("方向不正确")
     amount = int(amount or 0)
     tea = int(tea or 0)
     if amount < 0 or tea < 0:
         raise ValueError("金额不能为负数")
+    if amount > 100_000_000 or tea > 100_000_000:
+        raise ValueError("金额填写过大")
     if amount == 0 and tea == 0:
         raise ValueError("金额不能为 0")
+    gift_date = _validate_date(gift_date, "礼金日期")
     with transaction() as conn:
         row = conn.execute("SELECT id FROM gifts WHERE id=?", (gid,)).fetchone()
         if not row:
             return False
+        if event_id is not None:
+            event = conn.execute("SELECT id,is_own FROM events WHERE id=?", (event_id,)).fetchone()
+            if not event:
+                raise ValueError("没有找到对应的事件")
+            if direction == "in" and not event["is_own"]:
+                raise ValueError("这场办事不是我家办事，不能记为收到礼金")
+            if direction == "out" and event["is_own"]:
+                raise ValueError("我家办事的礼金应记为收到，不能改为送出")
         conn.execute(
             "UPDATE gifts SET direction=?,amount=?,tea_amount=?,gift_date=?,note=?,event_id=? WHERE id=?",
             (direction, amount, tea, gift_date or None, note or None, event_id, gid),
@@ -403,23 +560,31 @@ def delete_gift(gid: int) -> bool:
 
 
 def update_event(eid: int, title: str, event_type: str, event_date: str | None,
-                 note: str | None) -> bool:
+                 note: str | None, sync_gift_dates: bool = False) -> bool:
     """修改酒席信息。"""
     title = (title or "").strip()
     if not title:
         raise ValueError("酒席名称不能为空")
+    event_date = _validate_date(event_date, "办事日期")
     with transaction() as conn:
         cur = conn.execute(
             "UPDATE events SET title=?,event_type=?,event_date=?,note=? WHERE id=?",
             (title, event_type or None, event_date or None, note or None, eid),
         )
+        if cur.rowcount > 0 and sync_gift_dates:
+            conn.execute("UPDATE gifts SET gift_date=? WHERE event_id=?", (event_date, eid))
         return cur.rowcount > 0
 
 
 def delete_event(eid: int) -> bool:
-    """删除一场酒席；其下礼金记录一并删除（避免留下孤儿记录）。"""
+    """删除一场办事；其下礼金记录一并删除，删除前自动备份。"""
+    with get_conn() as conn:
+        exists = conn.execute("SELECT id FROM events WHERE id=?", (eid,)).fetchone()
+    if not exists:
+        return False
+    backup_db()
     with transaction() as conn:
-        cur = conn.execute("DELETE FROM gifts WHERE event_id=?", (eid,))
+        conn.execute("DELETE FROM gifts WHERE event_id=?", (eid,))
         cur2 = conn.execute("DELETE FROM events WHERE id=?", (eid,))
         return cur2.rowcount > 0
 

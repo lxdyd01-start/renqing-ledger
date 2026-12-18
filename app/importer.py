@@ -2,11 +2,15 @@
 from __future__ import annotations
 
 import re
+import hashlib
+import json
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import xlrd
+
+from .naming import outgoing_event_title
 
 # 事件固定映射：sheet 名 -> (事件标题, 事件类型, 默认日期)
 SHEET_EVENTS = {
@@ -30,6 +34,9 @@ class ParsedGift:
     note: str = ""
     sheet: str = ""
     excel_row: int = 0
+    event_is_own: bool | None = None
+    event_note: str = ""
+    source: str | None = None
     warnings: list[str] = field(default_factory=list)
 
 
@@ -349,7 +356,7 @@ class _XlsxSheet:
 
 def parse_export_detail(sheet, datemode: int, warns: list[str]) -> list[ParsedGift]:
     """解析本程序导出的「礼金明细」表，用于备份恢复。
-    列：日期/类型/事件/对方/方向/礼金/茶钱/合计/备注/来源。"""
+    前 10 列保持旧版格式，新增归属、事件日期、事件备注三列以完整恢复事件信息。"""
     out: list[ParsedGift] = []
     for r in range(1, sheet.nrows):
         def cell(c):
@@ -372,11 +379,19 @@ def parse_export_detail(sheet, datemode: int, warns: list[str]) -> list[ParsedGi
         iso, w = parse_date_cell(cell(0), datemode, None)
         if w:
             warns.append(f"礼金明细 第{r+1}行 {w}")
+        raw_title = str(cell(2) or "").strip() or None
+        event_title = outgoing_event_title(name, raw_title) if direction == "out" and raw_title else raw_title
+        ownership = str(cell(10) or "").strip()
+        event_is_own = True if ownership == "我家办事" else (False if ownership == "别人家" else None)
+        source_label = str(cell(9) or "").strip()
         out.append(ParsedGift(
             direction=direction, name=name, amount=amount, tea=tea,
-            gift_date=iso, event_title=str(cell(2) or "").strip() or None,
+            gift_date=iso, event_title=event_title,
             event_type=str(cell(1) or "").strip() or None,
             note=str(cell(8) or "").strip(), sheet="礼金明细", excel_row=r + 1,
+            event_is_own=event_is_own,
+            event_note=str(cell(12) or "").strip(),
+            source="manual:restore" if source_label == "日常记账" else None,
         ))
     return out
 
@@ -473,3 +488,16 @@ def parse_file(path: str | Path) -> Preview:
         for w in g.warnings:
             preview.warnings.append(f"{g.sheet} 第{g.excel_row}行 {w}")
     return preview
+
+
+def import_content_hash(gifts: list[ParsedGift]) -> str:
+    """按解析后的业务内容生成指纹，同一批数据换文件名也能识别。"""
+    rows = []
+    for g in gifts:
+        title = outgoing_event_title(g.name, g.event_title) if g.direction == "out" else (g.event_title or "")
+        rows.append([
+            g.direction, g.name, g.amount, g.tea, g.gift_date or "", title,
+            g.event_type or "", g.note or "", g.event_is_own,
+        ])
+    payload = json.dumps(rows, ensure_ascii=False, separators=(",", ":"), sort_keys=False)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()

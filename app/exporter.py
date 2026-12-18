@@ -145,10 +145,13 @@ def build_workbook(filters: dict | None = None) -> tuple[BytesIO, dict]:
             r["pname"] or "", "送出" if r["direction"] == "out" else "收到",
             r["amount"], r["tea_amount"], r["amount"] + r["tea_amount"],
             r["note"] or "", "历史Excel" if (r["source"] or "").startswith("xls:") else "日常记账",
+            "" if r["eid"] is None else ("我家办事" if r["is_own"] else "别人家"),
+            r["event_date"] or "", r["event_note"] or "",
         ])
     _write_sheet(ws,
-                 ["日期", "类型", "事件", "对方", "方向", "礼金", "茶钱", "合计", "备注", "来源"],
-                 detail, [13, 9, 24, 14, 7, 10, 9, 10, 20, 11], money_cols={6, 7, 8})
+                 ["日期", "类型", "事件", "对方", "方向", "礼金", "茶钱", "合计", "备注", "来源",
+                  "归属", "事件日期", "事件备注"],
+                 detail, [13, 9, 24, 14, 7, 10, 9, 10, 20, 11, 11, 13, 24], money_cols={6, 7, 8})
 
     # 基于筛选结果聚合下面三表，保证四表数据一致
     hid_set = {r["hid"] for r in rows if r["hid"]}
@@ -195,9 +198,9 @@ def build_workbook(filters: dict | None = None) -> tuple[BytesIO, dict]:
     for eid in sorted(by_e, key=lambda x: (by_e[x]["date"] or ""), reverse=True):
         d = by_e[eid]
         events.append([d["title"], d["type"], d["date"],
-                       "我家办的" if d["own"] else "别人家", d["cnt"], d["amt"], d["note"]])
+                       "我家办事" if d["own"] else "别人家", d["cnt"], d["amt"], d["note"]])
     _write_sheet(ws3,
-                 ["酒席名称", "类型", "日期", "归属", "笔数", "金额合计", "备注"],
+                 ["办事名称", "类型", "日期", "归属", "笔数", "金额合计", "备注"],
                  events, [26, 9, 13, 10, 9, 12, 22], money_cols={6})
 
     # ---------- 4. 往来汇总 ----------
@@ -206,7 +209,7 @@ def build_workbook(filters: dict | None = None) -> tuple[BytesIO, dict]:
     for hid in sorted(by_h, key=lambda x: -(by_h[x]["out"] - by_h[x]["in"])):
         d = by_h[hid]
         net = d["out"] - d["in"]
-        meaning = "对方欠我家" if net > 0 else ("我家欠对方" if net < 0 else "两平")
+        meaning = "我家累计多送" if net > 0 else ("亲友累计多送我家" if net < 0 else "基本持平")
         summary.append([d["name"], d["out"], d["in"], net, meaning])
     _write_sheet(ws4,
                  ["对方", "我送出合计", "对方送来合计", "净额(送出-收到)", "说明"],

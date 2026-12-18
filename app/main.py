@@ -5,6 +5,10 @@ import os
 import json
 import sys
 import tempfile
+import hashlib
+import uuid
+import threading
+import time
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
@@ -13,14 +17,17 @@ from fastapi.staticfiles import StaticFiles
 
 from .db import (init_db, verify_login, create_session, user_by_token,
                  delete_session, change_password, backup_db, clear_all_data,
-                 cleanup_old_backups)
-from .importer import parse_file, Preview, ParsedGift
+                 cleanup_old_backups, import_batch_by_fingerprint, record_import_batch,
+                 list_backups, restore_backup, delete_manual_backup, BACKUP_DIR)
+from .importer import parse_file, import_content_hash
 from .repository import (commit_import, existing_gift_count, stats_overview, person_summary,
                          person_detail, event_list, event_detail, year_stats,
                          search_households, ensure_household, merge_households, delete_household,
                          create_own_event, add_gift,
-                         update_gift, delete_gift, update_event, delete_event, mark_own_events)
+                         update_gift, delete_gift, update_event, delete_event, mark_own_events,
+                         analyze_import_duplicates, recent_gifts, rename_household)
 from .exporter import build_workbook, export_stat
+from . import version as app_info
 from fastapi.responses import StreamingResponse
 from urllib.parse import quote
 
@@ -43,13 +50,49 @@ def _static_dir() -> Path:
 
 STATIC_DIR = _static_dir()
 
-app = FastAPI(title="人情帐")
+app = FastAPI(title=app_info.APP_NAME, version=app_info.APP_VERSION)
 init_db()
 cleanup_old_backups()  # 启动时清理超过 30 天的备份到回收站
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 # 预览缓存：上传后可先预览，确认入库时用同一份解析结果（避免二次上传）
-_preview_cache: dict[str, Preview] = {}
+_preview_cache: dict[str, dict] = {}
+
+# 连续输错密码后的短时限制，仅保存在当前进程内。
+_LOGIN_WINDOW_SECONDS = 300
+_LOGIN_MAX_FAILURES = 5
+_login_lock = threading.Lock()
+_login_failures: dict[str, list[float]] = {}
+
+
+def _login_key(request: Request) -> str:
+    return request.client.host if request.client else "local"
+
+
+def _login_retry_after(key: str) -> int:
+    now = time.monotonic()
+    with _login_lock:
+        recent = [stamp for stamp in _login_failures.get(key, []) if now - stamp < _LOGIN_WINDOW_SECONDS]
+        if recent:
+            _login_failures[key] = recent
+        else:
+            _login_failures.pop(key, None)
+        if len(recent) < _LOGIN_MAX_FAILURES:
+            return 0
+        return max(1, int(_LOGIN_WINDOW_SECONDS - (now - recent[0])) + 1)
+
+
+def _record_login_failure(key: str) -> None:
+    now = time.monotonic()
+    with _login_lock:
+        recent = [stamp for stamp in _login_failures.get(key, []) if now - stamp < _LOGIN_WINDOW_SECONDS]
+        recent.append(now)
+        _login_failures[key] = recent
+
+
+def _clear_login_failures(key: str) -> None:
+    with _login_lock:
+        _login_failures.pop(key, None)
 
 
 def _current_user(request: Request) -> dict | None:
@@ -68,7 +111,28 @@ def index():
 @app.get("/api/health")
 def health():
     """轻量健康检查，供 exe 启动器判断是否已有实例在运行（无需登录）。"""
-    return {"app": "gift_ledger", "ok": True}
+    return {"app": "gift_ledger", "ok": True, "version": app_info.APP_VERSION}
+
+
+@app.get("/api/about")
+def about(request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    return {
+        "name": app_info.APP_NAME,
+        "version": app_info.APP_VERSION,
+        "release_date": app_info.APP_RELEASE_DATE,
+        "intro": app_info.APP_INTRO,
+        "developer": app_info.DEVELOPER,
+        "email": app_info.CONTACT_EMAIL,
+        "qq": app_info.CONTACT_QQ,
+        "homepage": app_info.HOMEPAGE,
+        "license": app_info.LICENSE_TEXT,
+        "support_channel": app_info.SUPPORT_CHANNEL,
+        "support_qr": app_info.SUPPORT_QR_URL,
+        "privacy": list(app_info.PRIVACY_POINTS),
+        "changelog": list(app_info.CHANGELOG),
+    }
 
 
 @app.get("/manifest.json")
@@ -85,10 +149,20 @@ def service_worker():
 
 @app.post("/api/login")
 async def login(request: Request):
+    key = _login_key(request)
+    retry_after = _login_retry_after(key)
+    if retry_after:
+        return JSONResponse(
+            {"ok": False, "msg": f"密码输错次数较多，请 {max(1, (retry_after + 59) // 60)} 分钟后再试"},
+            status_code=429,
+            headers={"Retry-After": str(retry_after)},
+        )
     data = await request.json()
     user = verify_login(str(data.get("username", "")), str(data.get("password", "")))
     if not user:
+        _record_login_failure(key)
         return JSONResponse({"ok": False, "msg": "账号或密码错误"}, status_code=401)
+    _clear_login_failures(key)
     token = create_session(user["id"])
     resp = JSONResponse({"ok": True, "user": user})
     resp.set_cookie("rq_token", token, httponly=True, samesite="lax", max_age=60 * 60 * 24 * 30)
@@ -115,7 +189,10 @@ async def change_pw(request: Request):
     if not user:
         return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
     data = await request.json()
-    ok = change_password(user["id"], str(data.get("old", "")), str(data.get("new", "")))
+    try:
+        ok = change_password(user["id"], str(data.get("old", "")), str(data.get("new", "")))
+    except ValueError as exc:
+        return JSONResponse({"ok": False, "msg": str(exc)}, status_code=400)
     return {"ok": ok, "msg": "密码已修改" if ok else "原密码不正确"}
 
 
@@ -160,9 +237,17 @@ async def import_preview(request: Request, file: UploadFile = File(...)):
     finally:
         Path(tmp_path).unlink(missing_ok=True)
 
-    import uuid
     token = uuid.uuid4().hex
-    _preview_cache[token] = preview
+    content_hash = import_content_hash(preview.gifts)
+    _preview_cache[token] = {
+        "preview": preview,
+        "content_hash": content_hash,
+        "filename": file.filename or "",
+    }
+    while len(_preview_cache) > 20:
+        _preview_cache.pop(next(iter(_preview_cache)))
+    duplicates = analyze_import_duplicates(preview.gifts)
+    duplicate_import = import_batch_by_fingerprint(content_hash)
 
     gifts = [{
         "direction": g.direction, "name": g.name, "amount": g.amount, "tea": g.tea,
@@ -180,6 +265,8 @@ async def import_preview(request: Request, file: UploadFile = File(...)):
         "similar_names": preview.similar_names,
         "gifts": gifts,
         "existing_count": existing_gift_count(),
+        "duplicate_rows": duplicates["matching_rows"],
+        "duplicate_import": duplicate_import,
     }
 
 
@@ -189,16 +276,19 @@ async def import_commit(request: Request):
         return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
     data = await request.json()
     token = str(data.get("token", ""))
-    preview = _preview_cache.get(token)
-    if not preview:
+    preview_item = _preview_cache.get(token)
+    if not preview_item:
         return JSONResponse({"ok": False, "msg": "预览已失效，请重新上传预览"}, status_code=400)
     # 库非空时允许追加导入（前端已二次确认），不覆盖原有数据。
     existing = existing_gift_count()
 
     merge_map = data.get("merge_map") or {}
     user = _current_user(request)
-    result = commit_import(preview.gifts, merge_map,
-                           user["id"] if user else None, do_backup=True)
+    skip_duplicates = bool(data.get("skip_duplicates", True))
+    result = commit_import(preview_item["preview"].gifts, merge_map,
+                           user["id"] if user else None, do_backup=True,
+                           skip_duplicates=skip_duplicates)
+    record_import_batch(preview_item["content_hash"], preview_item["filename"], result["gifts"])
     _preview_cache.pop(token, None)
     return {"ok": True, "existing_count": existing, **result}
 
@@ -212,6 +302,13 @@ def overview(request: Request):
     return stats_overview()
 
 
+@app.get("/api/recent")
+def recent(request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    return recent_gifts(5)
+
+
 @app.get("/api/persons")
 def persons(request: Request):
     if not _require_user(request):
@@ -223,7 +320,50 @@ def persons(request: Request):
 def do_backup(request: Request):
     if not _require_user(request):
         return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
-    return {"ok": True, "path": backup_db()}
+    path = backup_db("manual")
+    return {"ok": True, "path": path, "filename": Path(path).name}
+
+
+@app.get("/api/backups")
+def backups(request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    items = list_backups()
+    return {"backups": items, "last_backup": items[0] if items else None}
+
+
+@app.post("/api/backups/{filename}/restore")
+def backup_restore(filename: str, request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    try:
+        result = restore_backup(filename)
+    except ValueError as exc:
+        return JSONResponse({"ok": False, "msg": str(exc)}, status_code=400)
+    return {"ok": True, **result}
+
+
+@app.delete("/api/backups/{filename}")
+def backup_delete(filename: str, request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    try:
+        result = delete_manual_backup(filename)
+    except ValueError as exc:
+        return JSONResponse({"ok": False, "msg": str(exc)}, status_code=400)
+    return {"ok": True, **result}
+
+
+@app.get("/api/backups/{filename}/download")
+def backup_download(filename: str, request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    if Path(filename).name != filename or not filename.startswith("ledger_") or not filename.endswith(".db"):
+        return JSONResponse({"ok": False, "msg": "备份文件名不正确"}, status_code=400)
+    path = (BACKUP_DIR / filename).resolve()
+    if path.parent != BACKUP_DIR.resolve() or not path.exists():
+        return JSONResponse({"ok": False, "msg": "没有找到这个备份"}, status_code=404)
+    return FileResponse(path, media_type="application/octet-stream", filename=filename)
 
 
 # ---------- 功能③：查询与统计 ----------
@@ -282,6 +422,18 @@ async def household_create(request: Request):
         return JSONResponse({"ok": False, "msg": "姓名不能为空"}, status_code=400)
     hid = ensure_household(name, str(data.get("note") or "") or None)
     return {"ok": True, "hid": hid, "name": name}
+
+
+@app.post("/api/households/{hid}/rename")
+async def household_rename(hid: int, request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    data = await request.json()
+    try:
+        result = rename_household(hid, str(data.get("name", "")))
+    except ValueError as exc:
+        return JSONResponse({"ok": False, "msg": str(exc)}, status_code=400)
+    return {"ok": True, **result}
 
 
 @app.post("/api/households/merge")
@@ -344,7 +496,8 @@ async def gift_create(request: Request):
             int(data.get("amount") or 0), int(data.get("tea") or 0),
             str(data.get("gift_date") or "") or None,
             int(data["event_id"]) if data.get("event_id") else None,
-            str(data.get("note") or "") or None, _uid(request))
+            str(data.get("note") or "") or None, _uid(request),
+            str(data.get("reason") or "") or None)
     except (ValueError, TypeError) as exc:
         return JSONResponse({"ok": False, "msg": str(exc)}, status_code=400)
     return {"ok": True, "gid": gid, "hid": hid}
@@ -405,7 +558,8 @@ async def event_update(eid: int, request: Request):
         ok = update_event(
             eid, str(data.get("title", "")), str(data.get("event_type") or ""),
             str(data.get("event_date") or "") or None,
-            str(data.get("note") or "") or None)
+            str(data.get("note") or "") or None,
+            bool(data.get("sync_gift_dates", False)))
     except ValueError as exc:
         return JSONResponse({"ok": False, "msg": str(exc)}, status_code=400)
     return {"ok": ok} if ok else JSONResponse({"ok": False, "msg": "事件不存在"}, status_code=404)
