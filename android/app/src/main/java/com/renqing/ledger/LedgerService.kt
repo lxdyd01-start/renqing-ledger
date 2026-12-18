@@ -11,7 +11,6 @@ import android.os.Build
 import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import com.chaquo.python.AndroidPlatform
 import com.chaquo.python.Python
 import java.io.File
 
@@ -55,11 +54,7 @@ class LedgerService : Service() {
         if (pyThread == null || pyThread?.isAlive != true) {
             pyThread = Thread {
                 try {
-                    // PyApplication 已在 Application.onCreate 初始化 Python；
-                    // 此处兜底，保证任何情况下都以 AndroidPlatform 启动（幂等）。
-                    if (!Python.isStarted()) {
-                        Python.start(AndroidPlatform(applicationContext))
-                    }
+                    // PyApplication 已在 Application.onCreate 中以 AndroidPlatform 完成初始化
                     val filesDirPath = applicationContext.filesDir.absolutePath
                     val py = Python.getInstance()
                     py.getModule("run_mobile").callAttr("main", filesDirPath)
