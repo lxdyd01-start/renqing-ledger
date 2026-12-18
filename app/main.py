@@ -25,7 +25,17 @@ from fastapi.responses import StreamingResponse
 from urllib.parse import quote
 
 def _static_dir() -> Path:
-    """打包后资源在临时目录 _MEIPASS 中；开发时用源码目录。"""
+    """定位网页静态资源目录。
+
+    - Android：run_mobile 在启动时把 static 复制到私有目录并设 RQ_STATIC_DIR，优先使用；
+    - Windows exe：资源在临时目录 _MEIPASS 中；
+    - 开发调试：源码目录。
+
+    后两种行为与改动前完全一致。
+    """
+    env_dir = os.environ.get("RQ_STATIC_DIR")
+    if env_dir:
+        return Path(env_dir)
     meipass = getattr(sys, "_MEIPASS", None)
     if meipass:
         return Path(meipass) / "static"
