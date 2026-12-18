@@ -53,7 +53,8 @@ class MainActivity : AppCompatActivity() {
             textSize = 16f
             setPadding(48, 48, 48, 48)
         }
-        setContentView(webView)
+        // 先显示状态文字，避免启动期间是纯空白画面
+        setContentView(statusText)
 
         configureWebView()
 
@@ -157,11 +158,27 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun readStatus(): String {
+        return try {
+            val f = File(filesDir, "rq_data/boot_status.txt")
+            if (f.exists()) f.readText().take(600) else ""
+        } catch (_: Exception) {
+            ""
+        }
+    }
+
     private fun waitForServerAndLoad() {
         Thread {
             val deadline = System.currentTimeMillis() + 120_000
             var ok = false
+            var lastStatus = ""
             while (System.currentTimeMillis() < deadline) {
+                // 实时把 Python 侧写入的启动阶段显示在状态文字上
+                val s = readStatus()
+                if (s.isNotEmpty() && s != lastStatus) {
+                    lastStatus = s
+                    runOnUiThread { statusText.text = s }
+                }
                 try {
                     val conn = URL("$BASE_URL/api/health").openConnection() as HttpURLConnection
                     conn.connectTimeout = 1000
@@ -176,11 +193,15 @@ class MainActivity : AppCompatActivity() {
             }
             runOnUiThread {
                 if (ok) {
-                    webView.visibility = View.VISIBLE
+                    setContentView(webView)
                     webView.loadUrl(BASE_URL)
                 } else {
-                    webView.visibility = View.GONE
-                    statusText.text = "启动失败，请关闭后重新打开应用。"
+                    val detail = readStatus()
+                    statusText.text = if (detail.isNotEmpty()) {
+                        "启动失败（服务 120 秒内未就绪）：\n\n$detail"
+                    } else {
+                        "启动失败：服务未就绪，且未获取到详细日志。\n请关闭后重新打开应用。"
+                    }
                     setContentView(statusText)
                 }
             }
