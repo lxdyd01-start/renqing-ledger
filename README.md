@@ -1,4 +1,4 @@
-# 人情帐 v1.1.0
+# 人情帐 v1.1.1
 
 一个手机优先、本地运行的家庭往来人情账本，用来记录红白喜事中的随礼往来：
 
@@ -248,12 +248,18 @@ renqing-ledger/
 
 当前 Android 配置：
 
-- `versionName = "1.1.0"`
-- `versionCode = 2`
+- `versionName = "1.1.1"`
+- `versionCode = 3`
 - `minSdk = 26`
 - `targetSdk = 35`
 
 ## 版本记录
+
+### v1.1.1
+
+- 修复 Android 12 WebView 不支持 `dvh` 高度单位时，设置、关于、备份、详情等弹出抽屉无法上下滚动的问题；
+- 为底部抽屉增加 `vh` 兼容高度、纵向触摸滚动和滚动边界控制；
+- 同步发布 Windows 与 Android 更新包。
 
 ### v1.1.0
 

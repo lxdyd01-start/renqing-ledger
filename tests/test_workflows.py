@@ -227,7 +227,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(app_main._login_retry_after(key), 0)
 
     def test_about_metadata_and_local_wechat_qr(self):
-        self.assertEqual(app_info.APP_VERSION, "1.1.0")
+        self.assertEqual(app_info.APP_VERSION, "1.1.1")
         self.assertEqual(app_info.DEVELOPER, "爱星仔")
         self.assertEqual(app_info.CONTACT_EMAIL, "lxdyd01@gmail.com")
         self.assertEqual(app_info.CONTACT_QQ, "4566317")
@@ -235,6 +235,13 @@ class WorkflowTests(unittest.TestCase):
         qr = Path(db.__file__).resolve().parent / "static" / "support" / "wechat-pay.png"
         self.assertTrue(qr.exists())
         self.assertGreater(qr.stat().st_size, 10_000)
+
+    def test_bottom_sheet_has_android_12_scroll_fallbacks(self):
+        html = (Path(db.__file__).resolve().parent / "static" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("max-height:92vh;max-height:92dvh", html)
+        self.assertIn("-webkit-overflow-scrolling:touch", html)
+        self.assertIn("overscroll-behavior:contain", html)
+        self.assertIn("touch-action:pan-y", html)
 
 
 if __name__ == "__main__":

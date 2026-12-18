@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 APP_NAME = "人情帐"
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.1.1"
 APP_RELEASE_DATE = "2026-12-18"
 APP_INTRO = "家庭往来人情账本"
 DEVELOPER = "爱星仔"
@@ -20,6 +20,7 @@ PRIVACY_POINTS = (
 )
 
 CHANGELOG = (
+    "修复 Android 12 上设置、关于、备份等弹出抽屉无法上下滚动的问题。",
     "手机优先界面：底部导航、底部操作抽屉和卡片列表。",
     "记账更顺手：常用金额、事由标签、快速查看与再记一笔。",
     "导入改成四步向导，并识别重复文件；导出支持实时筛选。",
