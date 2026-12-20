@@ -49,14 +49,14 @@ def _show_error(msg: str):
     try:
         if sys.platform == "win32":
             import ctypes
-            ctypes.windll.user32.MessageBoxW(0, msg, "人情帐启动失败", 0x10)
+            ctypes.windll.user32.MessageBoxW(0, msg, "家庭随礼帐簿启动失败", 0x10)
     except Exception:
         pass
 
 
 if __name__ == "__main__":
     if _already_running():
-        print("人情帐已在运行，正在打开浏览器…")
+        print("家庭随礼帐簿已在运行，正在打开浏览器…")
         _open_browser()
         sys.exit(0)
 
@@ -64,7 +64,7 @@ if __name__ == "__main__":
     from app.main import app
     import uvicorn
 
-    print(f"人情帐启动中：{BASE_URL}")
+    print(f"家庭随礼帐簿启动中：{BASE_URL}")
     _open_browser(delay=1.5)
     try:
         uvicorn.run(app, host="0.0.0.0", port=8765, log_level="warning")

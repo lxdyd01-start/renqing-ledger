@@ -234,8 +234,8 @@ def verify_login(username: str, password: str) -> dict | None:
 
 
 def change_password(user_id: int, old: str, new: str) -> bool:
-    if len(new) < 8:
-        raise ValueError("新密码至少需要 8 位")
+    if not new:
+        raise ValueError("新密码不能为空")
     if new == old:
         raise ValueError("新密码不能和原密码相同")
     with transaction() as conn:

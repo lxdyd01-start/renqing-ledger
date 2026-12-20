@@ -82,8 +82,8 @@ class LedgerService : Service() {
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             if (nm.getNotificationChannel(CHANNEL_ID) == null) {
                 val channel = NotificationChannel(
-                    CHANNEL_ID, "人情帐后台服务", NotificationManager.IMPORTANCE_LOW)
-                channel.description = "保持人情帐在后台运行，供本机浏览器访问"
+                    CHANNEL_ID, "家庭随礼帐簿后台服务", NotificationManager.IMPORTANCE_LOW)
+                channel.description = "保持家庭随礼帐簿在后台运行，供本机浏览器访问"
                 nm.createNotificationChannel(channel)
             }
         }
@@ -99,7 +99,7 @@ class LedgerService : Service() {
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_menu_agenda)
-            .setContentTitle("人情帐正在运行")
+            .setContentTitle("家庭随礼帐簿正在运行")
             .setContentText("点此打开账本 · 端口 8765")
             .setContentIntent(openPi)
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, "退出程序", stopPi)

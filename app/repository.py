@@ -204,6 +204,19 @@ def recent_gifts(limit: int = 5) -> list[dict]:
         } for r in rows]
 
 
+def outgoing_gifts() -> list[dict]:
+    """日常随礼明细，按随礼日期从近到远排列。"""
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT g.id,g.household_id AS hid,g.event_id,g.amount+g.tea_amount AS total,"
+            "g.gift_date AS date,g.note,e.title AS event,h.name FROM gifts g "
+            "JOIN households h ON h.id=g.household_id LEFT JOIN events e ON e.id=g.event_id "
+            "WHERE g.direction='out' "
+            "ORDER BY COALESCE(g.gift_date,'') DESC, g.id DESC"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+
 def stats_overview() -> dict:
     """首页概览统计。"""
     with get_conn() as conn:
@@ -280,13 +293,29 @@ def person_detail(hid: int) -> dict | None:
 
 
 def event_list() -> list[dict]:
-    """事件列表：每个事件的记录数与金额合计。"""
+    """事件列表：每个事件的金额、笔数及单笔最高、最低记录。"""
     with get_conn() as conn:
         rows = conn.execute(
-            "SELECT e.id, e.title, e.event_type, e.event_date, e.is_own, "
-            "COUNT(g.id) AS cnt, COALESCE(SUM(g.amount+g.tea_amount),0) AS amt "
-            "FROM events e LEFT JOIN gifts g ON g.event_id=e.id "
-            "GROUP BY e.id ORDER BY e.event_date DESC, e.id DESC"
+            "WITH totals AS ("
+            " SELECT event_id,COUNT(*) AS cnt,SUM(amount+tea_amount) AS amt "
+            " FROM gifts WHERE event_id IS NOT NULL GROUP BY event_id"
+            "), ranked AS ("
+            " SELECT id,event_id,household_id,amount+tea_amount AS total,"
+            " ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY amount+tea_amount DESC,id) AS high_rank,"
+            " ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY amount+tea_amount,id) AS low_rank"
+            " FROM gifts WHERE event_id IS NOT NULL"
+            ") "
+            "SELECT e.id,e.title,e.event_type,e.event_date,e.is_own,"
+            "COALESCE(t.cnt,0) AS cnt,COALESCE(t.amt,0) AS amt,"
+            "hi.household_id AS high_hid,hhi.name AS high_name,hi.total AS high_amount,"
+            "lo.household_id AS low_hid,hlo.name AS low_name,lo.total AS low_amount "
+            "FROM events e "
+            "LEFT JOIN totals t ON t.event_id=e.id "
+            "LEFT JOIN ranked hi ON hi.event_id=e.id AND hi.high_rank=1 "
+            "LEFT JOIN households hhi ON hhi.id=hi.household_id "
+            "LEFT JOIN ranked lo ON lo.event_id=e.id AND lo.low_rank=1 "
+            "LEFT JOIN households hlo ON hlo.id=lo.household_id "
+            "ORDER BY e.event_date DESC,e.id DESC"
         ).fetchall()
         return [dict(r) for r in rows]
 

@@ -49,7 +49,7 @@ class MainActivity : AppCompatActivity() {
 
         webView = WebView(this)
         statusText = TextView(this).apply {
-            text = "人情帐启动中…（首次启动约需 10–30 秒）"
+            text = "家庭随礼帐簿启动中…（首次启动约需 10–30 秒）"
             textSize = 16f
             setPadding(48, 48, 48, 48)
         }

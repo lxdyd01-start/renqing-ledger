@@ -24,8 +24,8 @@ android {
         applicationId "com.renqing.ledger"
         minSdk 26
         targetSdk 35
-        versionCode 3
-        versionName "1.1.1"
+        versionCode 5
+        versionName "1.2.0"
 
         ndk {
             // 现代安卓手机都是 arm64；x86_64 便于模拟器调试

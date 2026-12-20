@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#b3382c">
-<title>人情帐</title>
+<title>家庭随礼帐簿</title>
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/static/icon.svg">
@@ -90,6 +90,63 @@ button.small{width:auto;min-height:40px;padding:7px 13px;font-size:13px;margin:0
 .summary-split span{display:block;font-size:11px;color:rgba(255,255,255,.62)}
 .summary-split strong{display:block;font-size:17px;margin-top:1px;font-variant-numeric:tabular-nums}
 .summary-split .in{color:#9ddbc7}.summary-split .out{color:#ffb9ae}
+.home-cover{position:relative;min-height:158px;margin-bottom:12px;padding:20px 18px;border-radius:22px;overflow:hidden;
+  color:#fff9ed;background:linear-gradient(135deg,#922d24 0%,#b43b2f 56%,#cf6649 100%);
+  box-shadow:0 14px 32px rgba(130,44,34,.2);isolation:isolate}
+.home-cover::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.38;
+  background:radial-gradient(circle at 85% 18%,rgba(255,230,175,.34) 0 2px,transparent 3px),
+    radial-gradient(circle at 90% 58%,rgba(255,230,175,.25) 0 2px,transparent 3px);
+  background-size:24px 24px,31px 31px}
+.cover-copy{position:relative;z-index:2;max-width:68%}
+.cover-kicker{display:inline-flex;align-items:center;gap:7px;font-size:11px;line-height:1.2;font-weight:700;
+  letter-spacing:.12em;color:#ffe2ac}
+.cover-seal{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;
+  color:#9a3027;background:#ffe2ac;box-shadow:inset 0 0 0 1px rgba(154,48,39,.2);font-size:15px;letter-spacing:0}
+.cover-copy h2{margin:13px 0 5px;font-size:23px;line-height:1.28;letter-spacing:.01em;color:#fffaf0}
+.cover-copy p{margin:0;font-size:12px;line-height:1.5;color:rgba(255,250,240,.78)}
+.cover-art{position:absolute;z-index:1;right:-17px;bottom:-9px;width:172px;height:139px;pointer-events:none}
+.ledger-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.ledger-total{position:relative;min-width:0;min-height:126px;padding:14px 13px 13px;border-radius:18px;overflow:hidden;
+  border:1px solid var(--line);box-shadow:var(--shadow-soft)}
+.ledger-total::after{content:"";position:absolute;width:78px;height:78px;right:-31px;top:-34px;border-radius:50%;
+  background:rgba(255,255,255,.48)}
+.ledger-total.receive{background:linear-gradient(150deg,#fffdf9,#edf7f1)}
+.ledger-total.give{background:linear-gradient(150deg,#fffdf9,#fbece5)}
+.ledger-total-head{display:flex;align-items:center;gap:7px;position:relative;z-index:1}
+.ledger-total-icon{display:grid;place-items:center;width:29px;height:29px;border-radius:10px;flex:0 0 auto}
+.ledger-total.receive .ledger-total-icon{color:var(--in);background:var(--in-soft)}
+.ledger-total.give .ledger-total-icon{color:var(--out);background:var(--out-soft)}
+.ledger-total-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ledger-total-head span:last-child{font-size:15px;line-height:1.2;font-weight:750;color:var(--ink)}
+.ledger-total strong{display:block;position:relative;z-index:1;margin-top:12px;font-size:clamp(19px,5.7vw,29px);
+  line-height:1.15;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;word-break:break-all}
+.ledger-total.receive strong{color:#195f4b}.ledger-total.give strong{color:#9b3228}
+.ledger-total small{display:block;position:relative;z-index:1;margin-top:5px;color:var(--muted);font-size:11px}
+.overview-note{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-soft);overflow:hidden}
+.overall-balance{display:flex;align-items:center;gap:11px;padding:13px 14px}
+.balance-mark{display:grid;place-items:center;width:34px;height:34px;flex:0 0 auto;border-radius:12px;background:#fff0d5;
+  color:#9a5b11;font-size:19px;font-weight:700}
+.balance-copy{min-width:0;flex:1}
+.balance-copy small{display:block;color:var(--muted);font-size:10px;line-height:1.3;letter-spacing:.06em}
+.balance-copy strong{display:block;margin-top:2px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.family-facts{display:flex;align-items:center;justify-content:center;gap:0;padding:9px 12px;border-top:1px solid var(--line);
+  background:rgba(238,232,220,.36);color:var(--muted);font-size:11px}
+.family-facts span{white-space:nowrap}.family-facts b{color:var(--ink);font-size:12px}
+.family-facts i{width:1px;height:11px;margin:0 12px;background:var(--line-strong)}
+.home-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:23px 4px 11px}
+.home-section-head h2{margin:0}
+.home-section-note{color:var(--muted);font-size:11px;white-space:nowrap}
+.empty-state .home-empty-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:310px;margin:15px auto 0}
+.home-empty-actions button{width:100%;min-height:42px;margin:0;padding:8px 10px}
+.home-data-link{display:flex;align-items:center;gap:11px;width:100%;min-height:58px;margin:15px 0 4px;padding:11px 13px;
+  color:var(--ink);text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;
+  box-shadow:var(--shadow-soft);font-weight:400}
+.data-link-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 auto;border-radius:11px;
+  color:var(--brand);background:var(--brand-soft)}
+.data-link-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.home-data-link>span:nth-child(2){display:flex;flex-direction:column;min-width:0;flex:1}
+.home-data-link strong{font-size:14px;line-height:1.3}.home-data-link small{margin-top:2px;color:var(--muted);font-size:11px}
+.home-data-link>b{color:var(--muted);font-size:22px;font-weight:400}
 .year-list,.item-list,.record-list{display:grid;gap:9px}
 .year-row{display:grid;grid-template-columns:72px 1fr 1fr;align-items:center;gap:8px;background:var(--white);
   border:1px solid var(--line);border-radius:13px;padding:11px 13px}
@@ -117,10 +174,11 @@ button.small{width:auto;min-height:40px;padding:7px 13px;font-size:13px;margin:0
 .person-card,.event-card,.record-row{background:var(--white);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-soft)}
 .person-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;width:100%;padding:13px 14px;margin:0;
   color:var(--ink);text-align:left;font-weight:400}
-.person-name{font-size:16px;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.person-name{font-size:16px;font-weight:750;line-height:1.4;min-width:0;overflow-wrap:anywhere}
 .person-sub{font-size:11px;color:var(--muted);grid-column:1}
-.person-net{grid-column:2;grid-row:1/3;text-align:right;align-self:center;font-size:14px;font-weight:750}
-.person-net small{display:block;font-size:10px;color:var(--muted);font-weight:500;margin-top:2px}
+.person-net{grid-column:2;grid-row:1/3;text-align:right;align-self:center;display:flex;align-items:baseline;justify-content:flex-end;
+  gap:6px;white-space:nowrap;font-size:13px;font-weight:750}
+.person-net strong{font-size:15px;font-variant-numeric:tabular-nums}
 .person-flow{grid-column:1/3;display:flex;gap:12px;padding-top:8px;border-top:1px solid var(--line);
   font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .event-group{margin-bottom:18px}
@@ -132,6 +190,54 @@ button.small{width:auto;min-height:40px;padding:7px 13px;font-size:13px;margin:0
 .event-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
 .event-amount{grid-column:2;grid-row:1/3;align-self:center;text-align:right;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
 .event-amount small{display:block;font-size:10px;color:var(--muted);font-weight:500}
+.receive-card{display:block;padding:12px}
+.receive-card-info{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;min-width:0;width:auto;
+  min-height:0;margin:0;padding:0;color:var(--ink);text-align:left;background:transparent;font-weight:400;border-radius:0;box-shadow:none}
+.receive-card-info:active{transform:none}
+.receive-card-info .event-title{font-size:15px}
+.receive-card-meta{margin-left:auto;color:var(--muted);font-size:10px;line-height:1.4;white-space:nowrap}
+.receive-stats{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;margin-top:8px;padding:6px 7px;
+  background:rgba(238,232,220,.48);border-radius:10px}
+.receive-stat{display:inline-flex;align-items:baseline;justify-content:center;gap:1px;min-width:0;min-height:0;width:auto;margin:0;padding:0;
+  color:var(--ink);text-align:left;background:transparent;border:0;border-radius:0;font-size:11px;font-weight:400;box-shadow:none}
+.receive-stat small{display:inline;color:var(--muted);font-size:9px;line-height:1.25;white-space:nowrap}
+.receive-stat strong{display:inline;margin:0;font-size:11px;line-height:1.25;font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;word-break:break-all}
+.receive-stat.clickable strong{color:var(--brand)}
+.receive-stat.clickable:active{transform:translateY(1px)}
+.receive-stat.total strong{color:var(--brand);font-size:13px}
+.event-tabs{grid-template-columns:repeat(2,1fr)}
+.event-range-filters{margin:2px 0 8px;padding-bottom:2px}
+.event-summary{display:flex;align-items:center;gap:13px;margin-bottom:14px;padding:16px;border-radius:18px;
+  border:1px solid var(--line);box-shadow:var(--shadow-soft)}
+.event-summary.receive{background:linear-gradient(145deg,#fffdf9,#edf7f1)}
+.event-summary.give{background:linear-gradient(145deg,#fffdf9,#fbece5)}
+.event-summary-icon{display:grid;place-items:center;width:45px;height:45px;flex:0 0 auto;border-radius:15px}
+.event-summary.receive .event-summary-icon{color:var(--in);background:var(--in-soft)}
+.event-summary.give .event-summary-icon{color:var(--out);background:var(--out-soft)}
+.event-summary-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.event-summary-copy{display:block;min-width:0;flex:1}
+.event-summary-copy small{display:block;color:var(--muted);font-size:11px}
+.event-summary-copy strong{display:block;margin:2px 0 3px;font-size:25px;line-height:1.2;letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;word-break:break-all}
+.event-summary.receive strong{color:#195f4b}.event-summary.give strong{color:#9b3228}
+.event-summary-copy span{display:block;color:var(--muted);font-size:11px}
+.outgoing-summary{display:grid;grid-template-columns:108px minmax(0,1fr);align-items:center;gap:8px;padding:12px 10px}
+.outgoing-summary-total{display:flex;align-items:center;gap:7px;min-width:0}
+.outgoing-summary .event-summary-icon{width:34px;height:34px;border-radius:12px}
+.outgoing-summary .event-summary-icon svg{width:19px;height:19px}
+.outgoing-summary .event-summary-copy strong{font-size:20px}
+.outgoing-summary-stats{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:0;padding:6px 5px;
+  background:rgba(255,255,255,.62);border-radius:9px}
+.outgoing-summary-stat{display:inline-flex;flex:0 0 auto;align-items:baseline;justify-content:center;gap:1px;min-height:0;width:auto;
+  margin:0;padding:0;color:var(--ink);text-align:left;background:transparent;border:0;border-radius:0;font-size:9px;font-weight:400;box-shadow:none}
+.outgoing-summary-stat span{display:inline;color:var(--muted);line-height:1.25;white-space:nowrap}
+.outgoing-summary-stat b{display:inline;font-size:9px;line-height:1.25;font-variant-numeric:tabular-nums;text-align:left;white-space:nowrap}
+.outgoing-summary-stat.clickable span,.outgoing-summary-stat.clickable b{color:var(--brand)}
+.outgoing-summary-stat.clickable:active{transform:translateY(1px)}
+.outgoing-row.record-row{grid-template-columns:40px minmax(0,1fr) auto}
+.outgoing-row .recent-side{justify-content:center;gap:0}
+.outgoing-row .record-amount{font-size:16px}
 .detail-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin-bottom:13px;box-shadow:var(--shadow-soft)}
 .detail-head{display:flex;align-items:flex-start;gap:10px}
 .detail-head h2{margin:0;flex:1;font-size:18px;overflow-wrap:anywhere}
@@ -144,6 +250,37 @@ button.small{width:auto;min-height:40px;padding:7px 13px;font-size:13px;margin:0
 .record-note{grid-column:1;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
 .record-amount{grid-column:2;grid-row:1;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .record-actions{grid-column:1/3;display:flex;justify-content:flex-end;gap:6px;padding-top:7px;border-top:1px solid var(--line)}
+.recent-list{display:grid;gap:9px}
+.recent-row.record-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;
+  width:100%;min-height:76px;margin:0;padding:12px;color:var(--ink);text-align:left;background:var(--card);
+  border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-soft);font-weight:400;transition:transform .1s,background .15s}
+.recent-row.record-row:active{transform:translateY(1px);background:#f8f4ec}
+.recent-mark{display:grid;place-items:center;width:40px;height:40px;border-radius:13px}
+.recent-mark.in{color:var(--in);background:var(--in-soft)}
+.recent-mark.out{color:var(--out);background:var(--out-soft)}
+.recent-mark svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.recent-copy{display:block;min-width:0}
+.recent-title-line{display:flex;align-items:baseline;gap:7px;min-width:0}
+.recent-title-line strong{min-width:0;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.recent-title-line small{flex:0 0 auto;font-size:10px;font-weight:700}
+.recent-detail{display:block;margin-top:3px;color:var(--muted);font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.recent-date{display:block;margin-top:4px;color:var(--muted);font-size:10px}
+.recent-side{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:7px;min-width:0;text-align:right}
+.recent-side .record-amount{grid-column:auto;grid-row:auto;font-size:15px;white-space:nowrap}
+.recent-side .record-amount.in{color:var(--in)}.recent-side .record-amount.out{color:var(--out)}
+.direction-pill{display:inline-flex;align-items:center;justify-content:center;padding:2px 8px;border-radius:999px;
+  font-size:10px;line-height:1.5;font-weight:750;white-space:nowrap}
+.direction-pill.in{color:var(--in);background:var(--in-soft)}.direction-pill.out{color:var(--out);background:var(--out-soft)}
+.year-row{display:block;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-soft)}
+.year-row-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.year-row-head strong{font-size:17px;line-height:1.25}.year-row-head small{color:var(--muted);font-size:11px}
+.year-stat{display:grid;grid-template-columns:35px minmax(40px,1fr) auto;align-items:center;gap:8px;margin-top:8px}
+.year-stat:first-of-type{margin-top:0}
+.year-stat>span{font-size:11px;font-weight:700}.year-stat>small{font-size:12px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.year-track{height:7px;border-radius:999px;background:#ece6da;overflow:hidden}
+.year-fill{display:block;height:100%;border-radius:inherit;min-width:3px}
+.year-fill.in{background:var(--in)}.year-fill.out{background:var(--brand)}
+.year-stat .in{color:var(--in)}.year-stat .out{color:var(--out)}
 .mini-btn{width:auto;min-height:36px;padding:5px 12px;font-size:12px;border-radius:9px;margin:0}
 .mini-btn.edit{background:var(--white);color:var(--brand);border:1px solid var(--brand)}
 .mini-btn.del{background:var(--white);color:#8a2b22;border:1px solid #d8a79f}
@@ -346,6 +483,7 @@ html.senior .card,html.senior .section-block,html.senior .detail-card{padding:18
 @media (min-width:600px){
   .quick{grid-template-columns:1fr 1fr}
   .stats{grid-template-columns:repeat(4,1fr)}
+  .outgoing-summary{grid-template-columns:minmax(210px,.72fr) minmax(0,1.28fr);padding:15px}
 }
 @media (max-width:599px){
   .form-row{display:grid;grid-template-columns:1fr;gap:0}
@@ -373,9 +511,9 @@ html.senior .card,html.senior .section-block,html.senior .detail-card{padding:18
 <div class="wrap">
   <header class="app-header">
     <div>
-      <div class="eyebrow">家庭往来账本 · <span id="appVersion">v1.1.1</span></div>
-      <h1>人情帐</h1>
-      <p class="sub">把每一次来往，安静地记下来</p>
+      <div class="eyebrow">家庭账本 · <span id="appVersion">v1.2.0</span></div>
+      <h1>家庭随礼帐簿</h1>
+      <p class="sub">家里的人情往来，随手记清楚</p>
     </div>
     <div class="header-actions">
       <button id="btnAbout" class="about-pill hidden" type="button">关于</button>
@@ -388,7 +526,7 @@ html.senior .card,html.senior .section-block,html.senior .detail-card{padding:18
   <nav class="tabs hidden" id="mainNav" aria-label="主导航">
     <button id="tabHome" class="on" type="button" aria-current="page">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10M9 20v-6h6v6"></path></svg>
-      <span>概览</span>
+      <span>首页</span>
     </button>
     <button id="tabPersons" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20c.4-4 2.4-6 6-6s5.6 2 6 6M16 5.5a3 3 0 0 1 0 5.8M17 14c2.4.4 3.7 2.2 4 5"></path></svg>
@@ -410,33 +548,61 @@ html.senior .card,html.senior .section-block,html.senior .detail-card{padding:18
 
   <!-- 登录 -->
   <div id="loginView" class="card">
-    <h2>登录</h2>
-    <label>账号</label><input id="lgUser" type="text" placeholder="默认账号 admin" autocomplete="username">
-    <label>密码</label><input id="lgPass" type="password" placeholder="请输入密码" autocomplete="current-password">
-    <button id="lgBtn">登录</button>
+    <form id="loginForm">
+      <h2>登录</h2>
+      <label>账号</label><input id="lgUser" type="text" placeholder="默认账号 admin" autocomplete="username">
+      <label>密码</label><input id="lgPass" type="password" placeholder="请输入密码" autocomplete="current-password">
+      <button id="lgBtn" type="submit">登录</button>
+    </form>
   </div>
 
   <!-- 主界面 -->
   <div id="mainView" class="hidden">
     <!-- 概览 -->
     <div id="homePane">
-      <div class="quick" aria-label="快速记账">
-        <button id="btnOwnEvent" class="quick-card in-card">
-          <span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4z"></path><path d="M2 7h20v3H2zM12 7v13M12 7c-2.8 0-4.5-1-4.5-2.5S9.2 2 12 7zm0 0c2.8 0 4.5-1 4.5-2.5S14.8 2 12 7z"></path></svg></span>
-          <span class="quick-copy"><strong>我家办事</strong><small>登记收到的礼金</small></span>
-          <span class="quick-arrow">›</span>
-        </button>
-        <button id="btnGiveGift" class="quick-card out-card">
-          <span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V9l7-5 7 5v12"></path><path d="M9 21v-6h6v6M3 21h18"></path></svg></span>
-          <span class="quick-copy"><strong>去别人家</strong><small>记一笔送出的礼金</small></span>
-          <span class="quick-arrow">›</span>
-        </button>
-      </div>
+      <section class="home-cover" aria-labelledby="homeCoverTitle">
+        <div class="cover-copy">
+          <span class="cover-kicker"><span class="cover-seal" aria-hidden="true">礼</span>家庭随礼帐簿</span>
+          <h2 id="homeCoverTitle">家里的人情往来<br>随手记清楚</h2>
+          <p>收礼、随礼，每一笔都有来有往</p>
+        </div>
+        <svg class="cover-art" viewBox="0 0 180 150" aria-hidden="true">
+          <circle cx="118" cy="72" r="58" fill="rgba(255,247,222,.1)" stroke="rgba(255,233,185,.23)" stroke-width="1.5"></circle>
+          <circle cx="118" cy="72" r="42" fill="none" stroke="rgba(255,233,185,.15)" stroke-width="1"></circle>
+          <path d="M20 122h43c8 0 8-11 0-11H46a10 10 0 0 1 0-20h25c10 0 10-15 0-15H17" fill="rgba(255,245,222,.12)"></path>
+          <path d="M0 138h86c9 0 9-12 0-12H56a10 10 0 0 1 0-20h20" fill="rgba(255,245,222,.08)"></path>
+          <g transform="rotate(7 119 72)">
+            <rect x="86" y="29" width="68" height="94" rx="9" fill="#fff0cf" stroke="#ffe0a0" stroke-width="2"></rect>
+            <path d="M88 34c11 17 24 25 32 28 9-3 22-11 32-28" fill="#e3a94f"></path>
+            <circle cx="120" cy="69" r="17" fill="#b43b2f" stroke="#ffd88b" stroke-width="2"></circle>
+            <text x="120" y="76" text-anchor="middle" fill="#ffe4a8" font-size="20" font-weight="700">礼</text>
+            <path d="M99 109h42" stroke="rgba(180,59,47,.35)" stroke-width="2" stroke-linecap="round"></path>
+          </g>
+          <circle cx="69" cy="119" r="13" fill="#e9b65d" stroke="#ffe2a2" stroke-width="2"></circle>
+          <rect x="65" y="115" width="8" height="8" rx="2" fill="#b43b2f"></rect>
+          <circle cx="160" cy="121" r="8" fill="#e9b65d" stroke="#ffe2a2" stroke-width="1.5"></circle>
+        </svg>
+      </section>
       <div id="overviewWrap"></div>
-      <h2>最近记账</h2>
+      <div class="home-section-head">
+        <h2>最近记账</h2>
+        <span class="home-section-note">最新在前</span>
+      </div>
       <div id="recentWrap"></div>
-      <h2>按年份往来</h2>
-      <div class="card" id="yearWrap"><div class="hint">加载中...</div></div>
+      <div class="home-section-head">
+        <h2>年度往来</h2>
+        <span class="home-section-note">按年份汇总</span>
+      </div>
+      <div id="yearWrap"><div class="hint">加载中...</div></div>
+      <button class="home-data-link" type="button" onclick="switchTab('More');setDataMode('backup')">
+        <span class="data-link-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"></path><path d="M4 7v5c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5"></path></svg></span>
+        <span><strong>备份、导出与恢复</strong><small>管理账本数据</small></span>
+        <b aria-hidden="true">›</b>
+      </button>
+      <div class="action-targets hidden" aria-hidden="true">
+        <button id="btnOwnEvent" type="button">记下收礼</button>
+        <button id="btnGiveGift" type="button">记下随礼</button>
+      </div>
     </div>
 
     <!-- 导入导出 -->
@@ -549,8 +715,8 @@ html.senior .card,html.senior .section-block,html.senior .detail-card{padding:18
               <label>场合（方向）</label>
               <select id="exDirection" class="fsel">
                 <option value="">全部</option>
-                <option value="in">我家办事 · 收到礼金</option>
-                <option value="out">别人家办事 · 我送出</option>
+                <option value="in">我家办事 · 收礼</option>
+                <option value="out">别人家办事 · 随礼</option>
               </select>
             </div>
             <div>
@@ -635,12 +801,12 @@ html.senior .card,html.senior .section-block,html.senior .detail-card{padding:18
         <input id="personSearch" type="text" placeholder="输入姓名筛选">
         <label>排序</label>
         <select id="personSort" class="fsel">
-          <option value="net_desc">我家累计多送：从多到少</option>
-          <option value="net_asc">亲友累计多送：从多到少</option>
+          <option value="net_desc">我多随了：从多到少</option>
+          <option value="net_asc">他多送了：从多到少</option>
           <option value="count">往来笔数最多</option>
           <option value="name">按姓名</option>
         </select>
-        <div class="hint" style="margin-top:8px">按“我家送出 − 收到的礼金”比较，只作往来参考，不表示谁欠谁。</div>
+        <div class="hint" style="margin-top:8px">差额 = 随礼 − 收礼；正数显示“我多随了”，负数显示“他多送了”，相等显示“持平”。</div>
       </div>
       <div id="personsWrap"></div>
       <div id="personDetailWrap" class="hidden"></div>
@@ -648,10 +814,14 @@ html.senior .card,html.senior .section-block,html.senior .detail-card{padding:18
 
     <!-- 事件明细 -->
     <div id="eventsPane" class="hidden">
-      <div class="filter-chips" id="eventFilters" aria-label="筛选事件">
-        <button type="button" class="filter-chip on" data-event-filter="all">全部办事</button>
-        <button type="button" class="filter-chip" data-event-filter="own">我家办事</button>
-        <button type="button" class="filter-chip" data-event-filter="others">别人家</button>
+      <div class="segmented event-tabs" id="eventTabs" role="tablist" aria-label="事件分类">
+        <button type="button" class="on" role="tab" aria-selected="true" data-event-tab="own">我家收礼</button>
+        <button type="button" role="tab" aria-selected="false" data-event-tab="outgoing">日常随礼</button>
+      </div>
+      <div class="filter-chips event-range-filters hidden" id="eventRangeFilters" aria-label="筛选日常随礼时间">
+        <button type="button" class="filter-chip on" data-event-range="all">全部</button>
+        <button type="button" class="filter-chip" data-event-range="year">近一年</button>
+        <button type="button" class="filter-chip" data-event-range="month">近一月</button>
       </div>
       <div id="eventsWrap"></div>
       <div id="eventDetailWrap" class="hidden"></div>
@@ -758,9 +928,9 @@ function bindChoiceChips(targetId){
   });
 }
 function netPhrase(net){
-  if(net>0) return `我家累计多送 ${fmtMoney(net)}`;
-  if(net<0) return `亲友累计多送我家 ${fmtMoney(net)}`;
-  return '两边累计基本持平';
+  if(net>0) return '我多随了';
+  if(net<0) return '他多送了';
+  return '持平';
 }
 function applySeniorMode(enabled){
   document.documentElement.classList.toggle('senior',Boolean(enabled));
@@ -790,17 +960,17 @@ async function loadAboutInfo(force=false){
   if(aboutInfo && !force) return aboutInfo;
   const info=await api('/api/about');
   aboutInfo=info;
-  $('appVersion').textContent='v'+(info.version||'1.1.1');
+  $('appVersion').textContent='v'+(info.version||'1.2.0');
   return info;
 }
 async function openAboutSheet(){
-  openSheet('关于人情帐', loadingBlock('正在读取关于信息…'));
+  openSheet('关于家庭随礼帐簿', loadingBlock('正在读取关于信息…'));
   try{
     const info=await loadAboutInfo(true);
     const homepage=/^https?:\/\//.test(info.homepage||'')?info.homepage:'#';
-    openSheet('关于人情帐', `
+    openSheet('关于家庭随礼帐簿', `
       <div class="about-hero">
-        <img src="/static/icon.svg" alt="人情帐图标">
+        <img src="/static/icon.svg" alt="家庭随礼帐簿图标">
         <div>
           <h3>${esc(info.name)}</h3>
           <p>${esc(info.intro)}</p>
@@ -842,7 +1012,7 @@ async function openAboutSheet(){
       if(open) wrap.scrollIntoView({behavior:'smooth',block:'center'});
     };
   }catch(e){
-    if(!e.handled) openSheet('关于人情帐',errorBlock(e.message,'openAboutSheet()'));
+    if(!e.handled) openSheet('关于家庭随礼帐簿',errorBlock(e.message,'openAboutSheet()'));
   }
 }
 function enterApp(user, remindDefault=false){
@@ -857,7 +1027,11 @@ function enterApp(user, remindDefault=false){
 }
 $('btnAbout').onclick=openAboutSheet;
 
-$('lgBtn').onclick = async ()=>{
+let loginSubmitting=false;
+$('loginForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  if(loginSubmitting) return;
+  loginSubmitting=true;
   const btn=$('lgBtn'); btn.disabled=true; btn.textContent='登录中...';
   try{
     const d = await api('/api/login', {method:'POST', headers:{'Content-Type':'application/json'},
@@ -865,8 +1039,8 @@ $('lgBtn').onclick = async ()=>{
     if(d.ok) enterApp(d.user,true);
     else toast(d.msg||'账号或密码不正确');
   }catch(e){ toast(e.message||'登录失败'); }
-  finally{ btn.disabled=false; btn.textContent='登录'; }
-};
+  finally{ loginSubmitting=false; btn.disabled=false; btn.textContent='登录'; }
+});
 
 function switchTab(name){
   hideToast();
@@ -889,11 +1063,11 @@ $('btnQuickAdd').onclick = ()=>{
     <div class="card">
       <button id="qaReceive" type="button" class="choice-action receive">
         <span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4z"></path><path d="M2 7h20v3H2zM12 7v13"></path></svg></span>
-        <span class="choice-copy"><strong>我家办事</strong><small>登记收到的礼金</small></span>
+        <span class="choice-copy"><strong>记下收礼</strong><small>我家办事，登记收到的礼金</small></span>
       </button>
       <button id="qaGive" type="button" class="choice-action give">
         <span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V9l7-5 7 5v12"></path><path d="M9 21v-6h6v6M3 21h18"></path></svg></span>
-        <span class="choice-copy"><strong>去别人家</strong><small>记一笔送出的礼金</small></span>
+        <span class="choice-copy"><strong>记下随礼</strong><small>去别人家，记一笔送出的礼金</small></span>
       </button>
     </div>`);
   $('qaReceive').onclick=()=>{ closeSheet(); $('btnOwnEvent').click(); };
@@ -1011,7 +1185,7 @@ function renderPreview(d){
     : '当前没有发现重复记录；保留勾选可防止后续误追加。';
   $('skipDuplicates').checked=true;
 
-  let sh = '<div class="table-wrap"><table><tr><th>工作表</th><th>记录</th><th>送出</th><th>收到</th></tr>';
+  let sh = '<div class="table-wrap"><table><tr><th>工作表</th><th>记录</th><th>随礼</th><th>收礼</th></tr>';
   for(const [name,v] of Object.entries(d.sheet_stats)){
     sh += `<tr><td>${esc(name)}</td><td>${fmt(v.rows)}</td><td class="out">${fmt(v.out)}</td><td class="in">${fmt(v.in)}</td></tr>`;
   }
@@ -1083,34 +1257,64 @@ async function loadOverview(){
   try{
     const [d,ys,recent]=await Promise.all([api('/api/overview'),api('/api/year-stats'),api('/api/recent')]);
     if(!d || d.ok===false || !Array.isArray(ys) || !Array.isArray(recent)) throw new Error('账本数据暂时无法读取');
-    const sign=d.net>0?'+':(d.net<0?'−':'');
+    const balance=(Number(d.in_amount)||0)-(Number(d.out_amount)||0);
+    const balanceText=balance>0
+      ? `收礼比随礼多 ${fmtMoney(balance)}`
+      : (balance<0?`随礼比收礼多 ${fmtMoney(balance)}`:'收礼与随礼持平');
     $('overviewWrap').innerHTML =
-      `<div class="summary-card">
-        <div class="summary-kicker">全部往来差额</div>
-        <div class="summary-main"><span class="summary-amount">${sign}${fmtMoney(d.net)}</span><span class="summary-delta">我送出 − 收到</span></div>
-        <div class="summary-explain">${netPhrase(d.net)}</div>
-        <div class="summary-split">
-          <div><span>我累计送出</span><strong class="out">${fmtMoney(d.out_amount)}</strong></div>
-          <div><span>累计收到礼金</span><strong class="in">${fmtMoney(d.in_amount)}</strong></div>
+      `<div class="ledger-totals">
+        <div class="ledger-total receive">
+          <div class="ledger-total-head">
+            <span class="ledger-total-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4z"></path><path d="M2 7h20v3H2zM12 7v13M12 7c-2.8 0-4.5-1-4.5-2.5S9.2 2 12 7zm0 0c2.8 0 4.5-1 4.5-2.5S14.8 2 12 7z"></path></svg></span>
+            <span>收礼</span>
+          </div>
+          <strong>${fmtMoney(d.in_amount)}</strong>
+          <small>共 ${fmt(d.in_count)} 笔</small>
+        </div>
+        <div class="ledger-total give">
+          <div class="ledger-total-head">
+            <span class="ledger-total-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V9l7-5 7 5v12"></path><path d="M9 21v-6h6v6M3 21h18"></path></svg></span>
+            <span>随礼</span>
+          </div>
+          <strong>${fmtMoney(d.out_amount)}</strong>
+          <small>共 ${fmt(d.out_count)} 笔</small>
         </div>
       </div>
-      <div class="stats">
-        <div class="stat"><div class="n out">${fmt(d.out_count)}</div><div class="l">送出笔数</div></div>
-        <div class="stat"><div class="n in">${fmt(d.in_count)}</div><div class="l">收礼笔数</div></div>
-        <div class="stat"><div class="n">${fmt(d.households)}</div><div class="l">亲友户数</div></div>
-        <div class="stat"><div class="n">${fmt(d.events)}</div><div class="l">办事场次</div></div>
+      <div class="overview-note">
+        <div class="overall-balance">
+          <span class="balance-mark" aria-hidden="true">⇄</span>
+          <span class="balance-copy"><small>整体往来</small><strong>${balanceText}</strong></span>
+        </div>
+        <div class="family-facts">
+          <span>亲友 <b>${fmt(d.households)}</b> 户</span><i aria-hidden="true"></i><span>办事 <b>${fmt(d.events)}</b> 场</span>
+        </div>
       </div>`;
     recentRecords=recent;
     if(!recent.length){
-      $('recentWrap').innerHTML='<div class="empty-state" style="padding:24px 16px"><strong>还没有记账记录</strong><p>从上方选择“我家办事”或“去别人家”，记下第一笔。</p></div>';
+      $('recentWrap').innerHTML=`<div class="empty-state home-empty">
+        <div class="state-icon" aria-hidden="true">礼</div>
+        <strong>还没有记下第一笔人情</strong>
+        <p>从收礼或随礼开始，家里的人情往来会越来越清楚。</p>
+        <div class="home-empty-actions">
+          <button type="button" onclick="document.getElementById('btnOwnEvent').click()">记下收礼</button>
+          <button type="button" onclick="document.getElementById('btnGiveGift').click()">记下随礼</button>
+        </div>
+      </div>`;
     }else{
-      $('recentWrap').innerHTML='<div class="record-list">'+recent.map(g=>{
-        const tag=g.direction==='out'?'<span class="tag out">送出</span>':'<span class="tag in">收到</span>';
-        const note=[g.event,g.note].filter(Boolean).join(' · ');
+      $('recentWrap').innerHTML='<div class="recent-list">'+recent.map(g=>{
+        const direction=g.direction==='out'?'out':'in';
+        const label=direction==='out'?'随礼':'收礼';
+        const sign=direction==='out'?'−':'+';
+        const details=[...new Set([g.event,g.note].filter(Boolean))];
+        const note=details.filter((text,index)=>!details.some((other,i)=>i!==index&&other.length>text.length&&other.includes(text))).join(' · ')||'未填写事由';
         return `<button type="button" class="record-row recent-row" onclick="openRecentRecord(${g.id})">
-          <span class="record-main"><strong>${esc(g.name)}</strong>${tag}</span>
-          <span class="record-amount">${fmtMoney(g.total)}</span>
-          <span class="record-note">${esc(g.date||'日期未填')}${note?' · '+esc(note):''}</span>
+          <span class="recent-mark ${direction}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${direction==='out'?'M5 12h14M14 7l5 5-5 5':'M4 10h16v10H4zM2 7h20v3H2zM12 7v13'}"></path></svg></span>
+          <span class="recent-copy">
+            <span class="recent-title-line"><strong>${esc(g.name)}</strong></span>
+            <span class="recent-detail">${esc(note)}</span>
+            <span class="recent-date">${esc(g.date||'日期未填')}</span>
+          </span>
+          <span class="recent-side"><span class="direction-pill ${direction}">${label}</span><b class="record-amount ${direction}">${sign}${fmtMoney(g.total)}</b></span>
         </button>`;
       }).join('')+'</div>';
     }
@@ -1118,12 +1322,26 @@ async function loadOverview(){
       $('yearWrap').innerHTML='<div class="empty-state"><strong>还没有年份记录</strong><p>记下第一笔后，这里会按年份汇总。</p></div>';
       return;
     }
-    $('yearWrap').innerHTML='<div class="year-list">'+ys.map(y=>
-      `<div class="year-row">
-        <div class="yr">${esc(y.year)}<small>${fmt(y.count)} 笔</small></div>
-        <div class="year-money"><small>送出</small><strong class="out">${fmtMoney(y.out_amt)}</strong></div>
-        <div class="year-money"><small>收到</small><strong class="in">${fmtMoney(y.in_amt)}</strong></div>
-      </div>`).join('')+'</div>';
+    const orderedYears=[...ys].sort((a,b)=>Number(b.year)-Number(a.year));
+    $('yearWrap').innerHTML='<div class="year-list">'+orderedYears.map(y=>{
+      const inAmount=Number(y.in_amt)||0;
+      const outAmount=Number(y.out_amt)||0;
+      const maxAmount=Math.max(inAmount,outAmount);
+      const width=amount=>maxAmount?`${Math.max(4,Math.round(amount/maxAmount*100))}%`:'0%';
+      return `<div class="year-row">
+        <div class="year-row-head"><strong>${esc(y.year)} 年</strong><small>共 ${fmt(y.count)} 笔</small></div>
+        <div class="year-stat">
+          <span class="in">收礼</span>
+          <div class="year-track" aria-hidden="true">${inAmount?`<i class="year-fill in" style="width:${width(inAmount)}"></i>`:''}</div>
+          <small class="in">${fmtMoney(inAmount)}</small>
+        </div>
+        <div class="year-stat">
+          <span class="out">随礼</span>
+          <div class="year-track" aria-hidden="true">${outAmount?`<i class="year-fill out" style="width:${width(outAmount)}"></i>`:''}</div>
+          <small class="out">${fmtMoney(outAmount)}</small>
+        </div>
+      </div>`;
+    }).join('')+'</div>';
   }catch(e){
     if(e.handled) return;
     $('overviewWrap').innerHTML=errorBlock(e.message,'loadOverview()');
@@ -1172,8 +1390,9 @@ function renderPersons(){
     const tone=p.net>0?'out':(p.net<0?'in':'');
     return `<button type="button" class="person-card" onclick="showPerson(${p.hid})">
       <span class="person-name">${esc(p.name)}</span>
-      <span class="person-net ${tone}">${netPhrase(p.net)}<small>${fmt(p.count)} 笔往来</small></span>
-      <span class="person-flow"><span>我送出 <b class="out">${fmtMoney(p.out_amt)}</b></span><span>收到 <b class="in">${fmtMoney(p.in_amt)}</b></span></span>
+      <span class="person-net ${tone}"><span>${netPhrase(p.net)}</span>${p.net!==0?`<strong>${fmtMoney(p.net)}</strong>`:''}</span>
+      <span class="person-sub">${fmt(p.count)} 笔往来</span>
+      <span class="person-flow"><span>随礼 <b class="out">${fmtMoney(p.out_amt)}</b></span><span>收礼 <b class="in">${fmtMoney(p.in_amt)}</b></span></span>
     </button>`;
   }).join('');
   $('personsWrap').innerHTML=`<div class="hint" style="margin:3px 3px 10px">共 ${fmt(list.length)} 户</div><div class="item-list">${cards}</div>`;
@@ -1182,57 +1401,155 @@ $('personSearch').oninput = renderPersons;
 $('personSort').onchange = renderPersons;
 
 let allEvents=[];
-let eventFilter='all';
+let allOutgoingGifts=[];
+let eventTab='own';
+let eventRange='all';
 async function loadEvents(){
-  $('eventsWrap').innerHTML=loadingBlock('正在整理办事记录…');
+  $('eventsWrap').innerHTML=loadingBlock('正在整理收礼和随礼记录…');
   try{
-    const d = await api('/api/events');
-    if(!Array.isArray(d)) throw new Error('事件数据暂时无法读取');
-    allEvents=d;
+    const [events,gifts]=await Promise.all([api('/api/events'),api('/api/outgoing-gifts')]);
+    if(!Array.isArray(events)||!Array.isArray(gifts)) throw new Error('往来数据暂时无法读取');
+    allEvents=events;
+    allOutgoingGifts=gifts;
     renderEvents();
   }catch(e){
     if(e.handled) return;
     $('eventsWrap').innerHTML=errorBlock(e.message,'loadEvents()');
   }
 }
-function renderEvents(){
-  if(!allEvents.length){
-    $('eventsWrap').innerHTML=`<div class="empty-state"><div class="state-icon">事</div><strong>还没有办事记录</strong>
-      <p>我家办事或去别人家随礼后，会在这里按年份整理。</p>
-      <button type="button" class="ghost" onclick="switchTab('Home');document.getElementById('btnOwnEvent').click()">新建一场办事</button></div>`;
-    return;
-  }
-  const list=allEvents.filter(e=>eventFilter==='all'||(eventFilter==='own'?e.is_own:!e.is_own));
+function eventMonthsAgo(months){
+  const now=new Date();
+  const target=new Date(now.getFullYear(),now.getMonth()-months,1);
+  const lastDay=new Date(target.getFullYear(),target.getMonth()+1,0).getDate();
+  target.setDate(Math.min(now.getDate(),lastDay));
+  target.setHours(0,0,0,0);
+  return target;
+}
+function filterOutgoingGifts(){
+  if(eventRange==='all') return allOutgoingGifts;
+  const cutoff=eventMonthsAgo(eventRange==='year'?12:1);
+  const endOfToday=new Date();
+  endOfToday.setHours(23,59,59,999);
+  return allOutgoingGifts.filter(g=>{
+    if(!g.date) return false;
+    const date=new Date(g.date+'T00:00:00');
+    return !Number.isNaN(date.getTime())&&date>=cutoff&&date<=endOfToday;
+  });
+}
+function giftDisplayNote(g){
+  const details=[...new Set([g.event,g.note].filter(Boolean))];
+  return details.filter((text,index)=>!details.some((other,i)=>i!==index&&other.length>text.length&&other.includes(text))).join(' · ')||'日常随礼';
+}
+function fmtAverage(amount,count){
+  return count>0?fmtMoney(Math.round(amount/count*100)/100):fmtMoney(0);
+}
+function renderOwnEvents(){
+  const list=allEvents.filter(e=>Boolean(e.is_own));
   if(!list.length){
-    $('eventsWrap').innerHTML='<div class="empty-state"><strong>这个分类还没有记录</strong><p>切换到“全部办事”可以查看其他往来。</p></div>';
+    $('eventsWrap').innerHTML=`<div class="empty-state"><div class="state-icon">礼</div><strong>还没有我家收礼记录</strong>
+      <p>新建一场办事，再登记收到的每一份礼。</p>
+      <button type="button" class="ghost" onclick="document.getElementById('btnOwnEvent').click()">新建一场收礼</button></div>`;
     return;
   }
+  const totalAmount=list.reduce((sum,e)=>sum+(Number(e.amt)||0),0);
+  const totalCount=list.reduce((sum,e)=>sum+(Number(e.cnt)||0),0);
+  let h=`<div class="event-summary receive">
+    <span class="event-summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4z"></path><path d="M2 7h20v3H2zM12 7v13M12 7c-2.8 0-4.5-1-4.5-2.5S9.2 2 12 7zm0 0c2.8 0 4.5-1 4.5-2.5S14.8 2 12 7z"></path></svg></span>
+    <span class="event-summary-copy"><small>我家收礼总金额</small><strong>${fmtMoney(totalAmount)}</strong><span>共 ${fmt(list.length)} 场 · ${fmt(totalCount)} 条记录</span></span>
+  </div>`;
   const groups=new Map();
   for(const e of list){
     const year=(e.event_date||'').slice(0,4)||'日期未填';
     if(!groups.has(year)) groups.set(year,[]);
     groups.get(year).push(e);
   }
-  let h=`<div class="hint" style="margin:3px 3px 10px">共 ${fmt(list.length)} 场办事</div>`;
   for(const [year,events] of groups){
     h+=`<section class="event-group"><h2 class="event-group-title">${esc(year)} 年</h2><div class="item-list">`;
     for(const e of events){
-      h+=`<button type="button" class="event-card" onclick="showEvent(${e.id})">
-        <span class="event-title">${esc(e.title)}</span>
-        <span class="event-amount">${fmtMoney(e.amt)}<small>${fmt(e.cnt)} 笔</small></span>
-        <span class="event-meta"><span class="tag ${e.is_own?'in':'neutral'}">${e.is_own?'我家办事':'别人家'}</span><span>${esc(e.event_date||'日期未填')}</span>${e.event_type?`<span>· ${esc(e.event_type)}</span>`:''}</span>
-      </button>`;
+      const hasGift=Number(e.cnt)>0&&e.high_hid&&e.low_hid;
+      const high=hasGift
+        ? `<button type="button" class="receive-stat clickable" onclick="showPerson(${e.high_hid})" aria-label="查看单笔最高对应亲友：${esc(e.high_name||'亲友')}"><small>最高：</small><strong>${fmtMoney(e.high_amount)}</strong></button>`
+        : '<div class="receive-stat"><small>最高：</small><strong>—</strong></div>';
+      const low=hasGift
+        ? `<button type="button" class="receive-stat clickable" onclick="showPerson(${e.low_hid})" aria-label="查看单笔最低对应亲友：${esc(e.low_name||'亲友')}"><small>最低：</small><strong>${fmtMoney(e.low_amount)}</strong></button>`
+        : '<div class="receive-stat"><small>最低：</small><strong>—</strong></div>';
+      const average=fmtAverage(Number(e.amt)||0,Number(e.cnt)||0);
+      h+=`<article class="event-card receive-card">
+        <button type="button" class="receive-card-info" onclick="showEvent(${e.id})" aria-label="查看${esc(e.title)}收礼明细">
+          <span class="event-title">${esc(e.title)}</span>
+          <span class="receive-card-meta">${esc(e.event_date||'日期未填')} · ${fmt(e.cnt)} 条记录</span>
+        </button>
+        <div class="receive-stats">
+          ${high}${low}
+          <div class="receive-stat"><small>平均：</small><strong>${average}</strong></div>
+          <div class="receive-stat total"><small>总额：</small><strong>${fmtMoney(e.amt)}</strong></div>
+        </div>
+      </article>`;
     }
     h+='</div></section>';
   }
   $('eventsWrap').innerHTML=h;
 }
-document.querySelectorAll('#eventFilters .filter-chip').forEach(btn=>{
+function renderOutgoingEvents(){
+  const list=filterOutgoingGifts();
+  if(!list.length){
+    const hasAny=allOutgoingGifts.length>0;
+    $('eventsWrap').innerHTML=`<div class="empty-state"><div class="state-icon">往</div><strong>${hasAny?'这段时间还没有随礼':'还没有日常随礼'}</strong>
+      <p>${hasAny?'可以切换到全部查看以前的随礼记录。':'去别人家随礼后，每一笔都会记录在这里。'}</p>
+      <button type="button" class="ghost" onclick="${hasAny?"setOutgoingRange('all')":"document.getElementById('btnGiveGift').click()"}">${hasAny?'查看全部随礼':'记下随礼'}</button></div>`;
+    return;
+  }
+  const rangeName={all:'全部',year:'近一年',month:'近一月'}[eventRange];
+  const totalAmount=list.reduce((sum,g)=>sum+(Number(g.total)||0),0);
+  const high=list.reduce((best,g)=>Number(g.total)>Number(best.total)?g:best,list[0]);
+  const low=list.reduce((best,g)=>Number(g.total)<Number(best.total)?g:best,list[0]);
+  let h=`<div class="event-summary give outgoing-summary">
+    <div class="outgoing-summary-total">
+      <span class="event-summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V9l7-5 7 5v12"></path><path d="M9 21v-6h6v6M3 21h18"></path></svg></span>
+      <span class="event-summary-copy"><small>${rangeName}随礼合计</small><strong>${fmtMoney(totalAmount)}</strong><span>共 ${fmt(list.length)} 笔随礼</span></span>
+    </div>
+    <div class="outgoing-summary-stats">
+      <button type="button" class="outgoing-summary-stat clickable" onclick="showPerson(${high.hid})" aria-label="查看单笔最高对应亲友：${esc(high.name||'亲友')}"><span>最高：</span><b>${fmtMoney(high.total)}</b></button>
+      <button type="button" class="outgoing-summary-stat clickable" onclick="showPerson(${low.hid})" aria-label="查看单笔最低对应亲友：${esc(low.name||'亲友')}"><span>最低：</span><b>${fmtMoney(low.total)}</b></button>
+      <div class="outgoing-summary-stat"><span>平均：</span><b>${fmtAverage(totalAmount,list.length)}</b></div>
+    </div>
+  </div><div class="recent-list">`;
+  h+=list.map(g=>`<button type="button" class="record-row recent-row outgoing-row" onclick="openDailyGift(${g.id})">
+    <span class="recent-mark out" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M14 7l5 5-5 5"></path></svg></span>
+    <span class="recent-copy"><span class="recent-title-line"><strong>${esc(g.name||'姓名未填')}</strong></span><span class="recent-detail">${esc(giftDisplayNote(g))}</span><span class="recent-date">${esc(g.date||'日期未填')}</span></span>
+    <span class="recent-side"><b class="record-amount out">−${fmtMoney(g.total)}</b></span>
+  </button>`).join('');
+  $('eventsWrap').innerHTML=h+'</div>';
+}
+function renderEvents(){
+  $('eventRangeFilters').classList.toggle('hidden',eventTab!=='outgoing');
+  if(eventTab==='own') renderOwnEvents();
+  else renderOutgoingEvents();
+}
+function openDailyGift(gid){
+  const g=allOutgoingGifts.find(item=>item.id===gid);
+  if(!g) return;
+  if(g.event_id) showEvent(g.event_id);
+  else showPerson(g.hid);
+}
+function setOutgoingRange(value){
+  eventRange=value;
+  document.querySelectorAll('#eventRangeFilters .filter-chip').forEach(x=>x.classList.toggle('on',x.dataset.eventRange===value));
+  renderOutgoingEvents();
+}
+document.querySelectorAll('#eventTabs [data-event-tab]').forEach(btn=>{
   btn.onclick=()=>{
-    eventFilter=btn.dataset.eventFilter;
-    document.querySelectorAll('#eventFilters .filter-chip').forEach(x=>x.classList.toggle('on',x===btn));
+    eventTab=btn.dataset.eventTab;
+    document.querySelectorAll('#eventTabs [data-event-tab]').forEach(x=>{
+      const active=x===btn;
+      x.classList.toggle('on',active);
+      x.setAttribute('aria-selected',String(active));
+    });
     renderEvents();
   };
+});
+document.querySelectorAll('#eventRangeFilters .filter-chip').forEach(btn=>{
+  btn.onclick=()=>setOutgoingRange(btn.dataset.eventRange);
 });
 // ---------- Excel 导出（筛选） ----------
 function exportParams(){
@@ -1266,7 +1583,7 @@ async function updateExportStat(){
     const d=await api('/api/export/stat'+(qs?'?'+qs:''));
     if(seq!==exportStatSeq) return;
     $('exStat').innerHTML=`将导出 <b>${fmt(d.rows)}</b> 笔，涉及 ${fmt(d.households)} 户、${fmt(d.events)} 场办事。<br>`+
-      `我送出 <b class="out">${fmtMoney(d.out)}</b>，收到 <b class="in">${fmtMoney(d.in)}</b>。`;
+      `随礼 <b class="out">${fmtMoney(d.out)}</b>，收礼 <b class="in">${fmtMoney(d.in)}</b>。`;
   }catch(e){
     if(seq===exportStatSeq) $('exStat').textContent='暂时无法统计，请检查程序连接。';
   }
@@ -1297,7 +1614,7 @@ $('exExportBtn').onclick = async ()=>{
     if(!r.ok) throw new Error('导出失败');
     const blob=await r.blob();
     const cd=r.headers.get('Content-Disposition')||'';
-    let name='人情帐.xlsx';
+    let name='家庭随礼帐簿.xlsx';
     const m=cd.match(/filename\*=UTF-8''([^;]+)/);
     if(m) name=decodeURIComponent(m[1]);
     let extra='';
@@ -1524,7 +1841,7 @@ async function resolveHousehold(name, hid){
 
 $('btnGiveGift').onclick = ()=>{
   const today = new Date().toISOString().slice(0,10);
-  openSheet('去别人家 · 记一笔送出', `
+  openSheet('记下随礼', `
     <div class="card">
       <label>对方姓名</label>
       <div class="ac-wrap">
@@ -1546,7 +1863,7 @@ $('btnGiveGift').onclick = ()=>{
       </div>
       <label>备注（选填）</label><input id="gNote" type="text" placeholder="其他说明">
     </div>
-    <div class="sheet-save"><button id="gSave" type="button">保存这笔礼金</button></div>`);
+    <div class="sheet-save"><button id="gSave" type="button">保存这笔随礼</button></div>`);
   bindAutocomplete('gName','gList','gHid');
   bindAmountPresets();
   bindChoiceChips('gReason');
@@ -1567,19 +1884,19 @@ $('btnGiveGift').onclick = ()=>{
           note: [reason, $('gNote').value.trim()].filter(Boolean).join('·'), reason})});
       if(!d.ok) throw new Error(d.msg||'保存失败');
       closeSheet();
-      toast('已记下这笔送出礼金', [
+      toast('已记下这笔随礼', [
         {label:'查看这笔', onClick:()=>{ switchTab('Persons'); loadPersons(); showPerson(hid); }},
         {label:'再记一笔', onClick:()=>$('btnGiveGift').click()}
       ]);
       loadOverview(); loadPersons();
     }catch(e){ toast(e.message||'保存失败'); }
-    finally{ saveBtn.disabled=false; saveBtn.textContent='保存这笔礼金'; }
+    finally{ saveBtn.disabled=false; saveBtn.textContent='保存这笔随礼'; }
   };
 };
 
 $('btnOwnEvent').onclick = ()=>{
   const today = new Date().toISOString().slice(0,10);
-  openSheet('我家办事 · 新建记录', `
+  openSheet('我家收礼 · 新建记录', `
     <div class="card">
       <label>办事名称</label><input id="evTitle" type="text" placeholder="如 儿子结婚 / 父亲七十大寿">
       <label>类型</label>${typeSelect('evType','婚嫁')}
@@ -1700,8 +2017,8 @@ async function editGift(gid){
       <div class="hint" style="margin-top:0">${esc(g.name||'')} · ${esc(g.event||'')}</div>
       <label>方向</label>
       <select id="egDir" class="fsel">
-        <option value="out" ${g.direction==='out'?'selected':''}>我送出</option>
-        <option value="in" ${g.direction==='in'?'selected':''}>收到</option>
+        <option value="out" ${g.direction==='out'?'selected':''}>随礼</option>
+        <option value="in" ${g.direction==='in'?'selected':''}>收礼</option>
       </select>
       <div class="row">
         <div><label>礼金（元）</label><input id="egAmount" type="text" inputmode="numeric" value="${g.amount}"></div>
@@ -1790,7 +2107,7 @@ async function showEvent(eid){
   catch(e){ if(!e.handled) toast(e.message||'加载失败'); return; }
   if(!d || !d.gifts){ toast('加载失败'); return; }
   _lastDetail = {kind:'event', id:eid, count:d.count, title:d.title, total:d.total};
-  const ownBadge = d.is_own?'<span class="own-badge">我家办事</span>':'';
+  const ownBadge = d.is_own?'<span class="own-badge">我家收礼</span>':'';
   let h = `<div class="detail-card">
     <div class="detail-summary">${ownBadge} ${esc(d.date||'日期未填')} · ${fmt(d.count)} 笔 · 合计 ${fmtMoney(d.total)}</div>
     <div class="detail-actions">
@@ -1802,8 +2119,8 @@ async function showEvent(eid){
   if(!d.gifts.length){
     h+='<div class="empty-state" style="padding:26px 16px"><strong>这场办事还没有礼金记录</strong><p>可以点击“追加来客”开始登记。</p></div>';
   }else{
-    h+='<div class="card"><h2 style="margin-top:0">往来明细</h2><div class="record-list">'+d.gifts.map(g=>{
-      const tag=g.direction==='out'?'<span class="tag out">送出</span>':'<span class="tag in">收到</span>';
+    h+=`<div class="card"><h2 style="margin-top:0">${d.is_own?'收礼明细':'往来明细'}</h2><div class="record-list">`+d.gifts.map(g=>{
+      const tag=g.direction==='out'?'<span class="tag out">随礼</span>':'<span class="tag in">收礼</span>';
       return `<div class="record-row">
         <div class="record-main"><strong>${esc(g.name||'未填写姓名')}</strong>${tag}</div>
         <div class="record-amount">${fmtMoney(g.total)}</div>
@@ -1815,7 +2132,7 @@ async function showEvent(eid){
       </div>`;
     }).join('')+'</div></div>';
   }
-  openSheet(d.title, h);
+  openSheet(d.is_own?d.title+' · 收礼明细':d.title, h);
 }
 async function editEvent(eid){
   let d;
@@ -1872,7 +2189,7 @@ async function showPerson(hid){
   _lastDetail = {kind:'person', id:hid, name:d.name, count:d.count};
   const netTone=d.net>0?'out':(d.net<0?'in':'');
   let h = `<div class="detail-card">
-    <div class="detail-summary">共 ${fmt(d.count)} 笔 · 我送出 <b class="out">${fmtMoney(d.out_amt)}</b> · 收到 <b class="in">${fmtMoney(d.in_amt)}</b><br><b class="${netTone}">${netPhrase(d.net)}</b></div>
+    <div class="detail-summary">共 ${fmt(d.count)} 笔 · 随礼 <b class="out">${fmtMoney(d.out_amt)}</b> · 收礼 <b class="in">${fmtMoney(d.in_amt)}</b><br><b class="${netTone}">${netPhrase(d.net)}</b></div>
     <div class="detail-actions">
       <button type="button" class="ghost small" onclick="openRenameHousehold(${hid})">修改姓名</button>
       <button type="button" class="ghost small" onclick="openMergeHousehold(${hid})">合并到其他户</button>
@@ -1883,7 +2200,7 @@ async function showPerson(hid){
     h+='<div class="empty-state" style="padding:26px 16px"><strong>这一户还没有往来记录</strong><p>可以返回首页补记一笔。</p></div>';
   }else{
     h+='<div class="card"><h2 style="margin-top:0">往来记录</h2><div class="record-list">'+d.gifts.map(g=>{
-      const tag=g.direction==='out'?'<span class="tag out">送出</span>':'<span class="tag in">收到</span>';
+      const tag=g.direction==='out'?'<span class="tag out">随礼</span>':'<span class="tag in">收礼</span>';
       const note=[g.event,g.note].filter(Boolean).join(' · ');
       return `<div class="record-row">
         <div class="record-main"><strong>${esc(g.date||'日期未填')}</strong>${tag}</div>
@@ -2014,7 +2331,7 @@ $('btnSettings').onclick = ()=>{
       <h2 style="margin-top:0">修改密码</h2>
       <div class="hint" style="margin-top:0">修改后所有设备会退出，需要用新密码重新登录一次。</div>
       <label>原密码</label><input id="pwOld" type="password" placeholder="请输入当前密码" autocomplete="current-password">
-      <label>新密码</label><input id="pwNew" type="password" placeholder="请输入新密码（至少 8 位）" autocomplete="new-password">
+      <label>新密码</label><input id="pwNew" type="password" placeholder="请输入新密码" autocomplete="new-password">
       <label>确认新密码</label><input id="pwNew2" type="password" placeholder="再输入一次新密码" autocomplete="new-password">
       <button id="pwSave">确认修改</button>
       <div class="hint" style="margin-top:10px">忘记原密码无法自行修改，需在数据库中重置。日常使用请牢记新密码。</div>
@@ -2033,7 +2350,7 @@ $('btnSettings').onclick = ()=>{
     </div>
     <div class="card">
       <h2 style="margin-top:0">退出程序</h2>
-      <div class="hint" style="margin-top:0">关闭人情帐程序（仅电脑端 exe 有效）。网页版不会退出。</div>
+      <div class="hint" style="margin-top:0">关闭家庭随礼帐簿（仅电脑端 exe 有效）。网页版不会退出。</div>
       <button id="btnExit" class="ghost">退出程序</button>
     </div>
     <div class="danger">
@@ -2058,7 +2375,7 @@ $('btnSettings').onclick = ()=>{
     const oldPw = $('pwOld').value, newPw = $('pwNew').value, newPw2 = $('pwNew2').value;
     if(!oldPw){ toast('请输入原密码'); return; }
     if(!newPw){ toast('请输入新密码'); return; }
-    if(newPw.length<8){ toast('新密码至少需要 8 位'); return; }
+    if(!newPw){ toast('请输入新密码'); return; }
     if(newPw !== newPw2){ toast('两次输入的新密码不一致'); return; }
     const btn = $('pwSave'); btn.disabled = true; btn.textContent = '修改中...';
     try{
@@ -2078,7 +2395,7 @@ $('btnSettings').onclick = ()=>{
   };
   // 退出程序（仅 exe）
   $('btnExit').onclick = async ()=>{
-    if(!confirm('确定要关闭人情帐程序吗？\n\n关闭后手机也将无法访问，需重新双击 exe 启动。')) return;
+    if(!confirm('确定要关闭家庭随礼帐簿吗？\n\n关闭后手机也将无法访问，需重新双击 exe 启动。')) return;
     try{
       const d = await api('/api/shutdown', {method:'POST'});
       toast(d.msg || '正在退出');

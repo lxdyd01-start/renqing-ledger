@@ -3,7 +3,10 @@ from __future__ import annotations
 import os
 import tempfile
 import unittest
+from io import BytesIO
 from pathlib import Path
+
+from openpyxl import load_workbook
 
 TEST_DIR = tempfile.TemporaryDirectory()
 os.environ["RQ_DATA_DIR"] = TEST_DIR.name
@@ -133,10 +136,10 @@ class WorkflowTests(unittest.TestCase):
         self.assertTrue(db.user_by_token(token)["password_is_default"])
 
         with self.assertRaises(ValueError):
-            db.change_password(user["id"], "123456", "1234")
-        self.assertTrue(db.change_password(user["id"], "123456", "newpass88"))
+            db.change_password(user["id"], "123456", "")
+        self.assertTrue(db.change_password(user["id"], "123456", "1"))
         self.assertIsNone(db.user_by_token(token))
-        user = db.verify_login("admin", "newpass88")
+        user = db.verify_login("admin", "1")
         self.assertIsNotNone(user)
         self.assertFalse(user["password_is_default"])
 
@@ -226,8 +229,41 @@ class WorkflowTests(unittest.TestCase):
         app_main._clear_login_failures(key)
         self.assertEqual(app_main._login_retry_after(key), 0)
 
+    def test_daily_outgoing_gifts_include_each_gift_but_not_receipts(self):
+        zhang = repository.ensure_household("张三")
+        li = repository.ensure_household("李四")
+        repository.add_gift(zhang, "out", 500, 100, "2025-06-01", None, "结婚", None, reason="结婚")
+        repository.add_gift(zhang, "out", 300, 0, "2025-05-01", None, "乔迁", None, reason="乔迁")
+        repository.add_gift(li, "in", 800, 0, "2025-07-01", None, "做寿", None)
+
+        gifts = repository.outgoing_gifts()
+        self.assertEqual(len(gifts), 2)
+        self.assertTrue(all(g["name"] == "张三" for g in gifts))
+        self.assertEqual([g["date"] for g in gifts], ["2025-06-01", "2025-05-01"])
+        self.assertEqual([g["total"] for g in gifts], [600, 300])
+
+    def test_event_list_includes_highest_and_lowest_single_gift_people(self):
+        zhang = repository.ensure_household("张三")
+        li = repository.ensure_household("李四")
+        wang = repository.ensure_household("王五")
+        eid = repository.create_own_event("儿子结婚", "婚嫁", "2025-08-01", None, None)
+        repository.add_gift(zhang, "in", 300, 0, "2025-08-01", eid, None, None)
+        repository.add_gift(li, "in", 500, 100, "2025-08-01", eid, None, None)
+        repository.add_gift(wang, "in", 500, 0, "2025-08-01", eid, None, None)
+
+        event = next(e for e in repository.event_list() if e["id"] == eid)
+        self.assertEqual(event["cnt"], 3)
+        self.assertEqual(event["amt"], 1400)
+        self.assertEqual(event["high_amount"], 600)
+        self.assertEqual(event["high_hid"], li)
+        self.assertEqual(event["high_name"], "李四")
+        self.assertEqual(event["low_amount"], 300)
+        self.assertEqual(event["low_hid"], zhang)
+        self.assertEqual(event["low_name"], "张三")
+
     def test_about_metadata_and_local_wechat_qr(self):
-        self.assertEqual(app_info.APP_VERSION, "1.1.1")
+        self.assertEqual(app_info.APP_NAME, "家庭随礼帐簿")
+        self.assertEqual(app_info.APP_VERSION, "1.2.0")
         self.assertEqual(app_info.DEVELOPER, "爱星仔")
         self.assertEqual(app_info.CONTACT_EMAIL, "lxdyd01@gmail.com")
         self.assertEqual(app_info.CONTACT_QQ, "4566317")
@@ -242,6 +278,65 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("-webkit-overflow-scrolling:touch", html)
         self.assertIn("overscroll-behavior:contain", html)
         self.assertIn("touch-action:pan-y", html)
+
+    def test_login_form_submits_from_enter_and_password_length_is_not_required(self):
+        html = (Path(db.__file__).resolve().parent / "static" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('<form id="loginForm">', html)
+        self.assertIn("$('loginForm').addEventListener('submit'", html)
+        self.assertNotIn("新密码至少需要 8 位", html)
+        self.assertNotIn("至少 8 位", html)
+
+    def test_person_cards_use_short_balance_labels_and_show_full_name(self):
+        html = (Path(db.__file__).resolve().parent / "static" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("if(net>0) return '我多随了'", html)
+        self.assertIn("if(net<0) return '他多送了'", html)
+        self.assertIn("return '持平'", html)
+        self.assertNotIn(".person-name{font-size:16px;font-weight:750;overflow:hidden", html)
+        self.assertIn("p.net!==0?`<strong>${fmtMoney(p.net)}</strong>`:''", html)
+
+    def test_export_summary_uses_short_balance_labels(self):
+        gave_more = repository.ensure_household("多随测试")
+        received_more = repository.ensure_household("多收测试")
+        equal = repository.ensure_household("持平测试")
+        repository.add_gift(gave_more, "out", 500, 0, "2025-01-01", None, None, None)
+        repository.add_gift(received_more, "in", 300, 0, "2025-01-01", None, None, None)
+        repository.add_gift(equal, "out", 200, 0, "2025-01-01", None, None, None)
+        repository.add_gift(equal, "in", 200, 0, "2025-01-01", None, None, None)
+        workbook, _ = exporter.build_workbook({})
+        ws = load_workbook(BytesIO(workbook.getvalue()), data_only=True)["往来汇总"]
+        meanings = {row[0]: row[4] for row in ws.iter_rows(min_row=2, values_only=True)}
+        self.assertEqual(meanings["多随测试"], "我多随了")
+        self.assertEqual(meanings["多收测试"], "他多送了")
+        self.assertEqual(meanings["持平测试"], "持平")
+        self.assertEqual(ws.cell(1, 2).value, "我随礼合计")
+        self.assertEqual(ws.cell(1, 3).value, "收礼合计")
+
+    def test_home_cover_uses_receiving_and_gift_money_summary(self):
+        html = (Path(db.__file__).resolve().parent / "static" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("<title>家庭随礼帐簿</title>", html)
+        self.assertIn('class="home-cover"', html)
+        self.assertIn('class="ledger-total receive"', html)
+        self.assertIn('class="ledger-total give"', html)
+        self.assertIn("收礼比随礼多", html)
+        self.assertIn("随礼比收礼多", html)
+        self.assertIn("收礼与随礼持平", html)
+        self.assertIn("还没有记下第一笔人情", html)
+
+    def test_event_page_has_receiving_and_daily_outgoing_views(self):
+        html = (Path(db.__file__).resolve().parent / "static" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('data-event-tab="own">我家收礼', html)
+        self.assertIn('data-event-tab="outgoing">日常随礼', html)
+        self.assertIn("我家收礼总金额", html)
+        self.assertNotIn("查看明细 ›", html)
+        self.assertIn("收礼明细", html)
+        self.assertIn("<small>最高：</small>", html)
+        self.assertIn("<small>最低：</small>", html)
+        self.assertIn("<small>平均：</small>", html)
+        self.assertIn("<small>总额：</small>", html)
+        self.assertNotIn("receive-stat-person", html)
+        self.assertIn('data-event-range="all">全部', html)
+        self.assertIn('data-event-range="year">近一年', html)
+        self.assertIn('data-event-range="month">近一月', html)
 
 
 if __name__ == "__main__":

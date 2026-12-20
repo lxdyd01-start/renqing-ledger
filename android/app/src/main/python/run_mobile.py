@@ -4,7 +4,7 @@
 1. 用 Kotlin 传入的 App 私有目录作数据根目录（不依赖 HOME，避免环境差异）；
 2. 显式定位 Chaquopy 提取出的 static 数据目录，避免 StaticFiles 初始化失败；
 3. 把每个启动阶段和异常写入 boot_status.txt，供界面显示真实错误，而非空白页；
-4. 在回环地址启动人情帐 FastAPI 服务，并提供 stop() 供退出。
+4. 在回环地址启动家庭随礼帐簿 FastAPI 服务，并提供 stop() 供退出。
 """
 import os
 import sys

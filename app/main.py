@@ -1,4 +1,4 @@
-"""人情帐 Web 服务入口。"""
+"""家庭随礼帐簿 Web 服务入口。"""
 from __future__ import annotations
 
 import os
@@ -25,7 +25,7 @@ from .repository import (commit_import, existing_gift_count, stats_overview, per
                          search_households, ensure_household, merge_households, delete_household,
                          create_own_event, add_gift,
                          update_gift, delete_gift, update_event, delete_event, mark_own_events,
-                         analyze_import_duplicates, recent_gifts, rename_household)
+                         analyze_import_duplicates, recent_gifts, outgoing_gifts, rename_household)
 from .exporter import build_workbook, export_stat
 from . import version as app_info
 from fastapi.responses import StreamingResponse
@@ -307,6 +307,13 @@ def recent(request: Request):
     if not _require_user(request):
         return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
     return recent_gifts(5)
+
+
+@app.get("/api/outgoing-gifts")
+def daily_outgoing_gifts(request: Request):
+    if not _require_user(request):
+        return JSONResponse({"ok": False, "msg": "未登录"}, status_code=401)
+    return outgoing_gifts()
 
 
 @app.get("/api/persons")
@@ -608,7 +615,7 @@ def export_excel(request: Request):
     filters = _export_filters(request)
     bio, stat = build_workbook(filters)
     from datetime import datetime
-    fname = "人情帐_" + datetime.now().strftime("%Y%m%d") + ".xlsx"
+    fname = "家庭随礼帐簿_" + datetime.now().strftime("%Y%m%d") + ".xlsx"
     return StreamingResponse(
         bio,
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

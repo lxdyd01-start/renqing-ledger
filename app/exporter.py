@@ -179,7 +179,7 @@ def build_workbook(filters: dict | None = None) -> tuple[BytesIO, dict]:
         members.append([d["name"], d["cnt"], d["out"], d["in"],
                         d["out"] - d["in"], d["last"], ""])
     _write_sheet(ws2,
-                 ["户名", "往来笔数", "我送出", "对方送来", "净额(送出-收到)", "最近往来日期", "备注"],
+                 ["户名", "往来笔数", "随礼", "收礼", "差额(随礼-收礼)", "最近往来日期", "备注"],
                  members, [16, 11, 12, 12, 16, 15, 24], money_cols={3, 4, 5})
 
     # ---------- 3. 事件列表 ----------
@@ -209,10 +209,10 @@ def build_workbook(filters: dict | None = None) -> tuple[BytesIO, dict]:
     for hid in sorted(by_h, key=lambda x: -(by_h[x]["out"] - by_h[x]["in"])):
         d = by_h[hid]
         net = d["out"] - d["in"]
-        meaning = "我家累计多送" if net > 0 else ("亲友累计多送我家" if net < 0 else "基本持平")
+        meaning = "我多随了" if net > 0 else ("他多送了" if net < 0 else "持平")
         summary.append([d["name"], d["out"], d["in"], net, meaning])
     _write_sheet(ws4,
-                 ["对方", "我送出合计", "对方送来合计", "净额(送出-收到)", "说明"],
+                 ["对方", "我随礼合计", "收礼合计", "差额(随礼-收礼)", "说明"],
                  summary, [16, 14, 15, 17, 14], money_cols={2, 3, 4})
 
     conn.close()
