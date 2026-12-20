@@ -129,6 +129,10 @@ class MainActivity : AppCompatActivity() {
 
     /** 供网页导出 Excel 时调用：把 base64 data URL 保存到系统下载目录。 */
     inner class ExportBridge {
+        /** 供页面识别安卓系统字体缩放，只调整布局，不覆盖用户的字号设置。 */
+        @android.webkit.JavascriptInterface
+        fun fontScale(): Float = resources.configuration.fontScale
+
         @android.webkit.JavascriptInterface
         fun saveExcel(name: String, dataUrl: String) {
             try {

@@ -26,16 +26,16 @@ body{margin:0;background:
 button,input,select{font:inherit}
 button{touch-action:manipulation}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(180,59,47,.24);outline-offset:2px}
-.wrap{max-width:1040px;margin:0 auto;padding:18px 15px 28px}
+.wrap{max-width:1040px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 15px 28px}
 .app-header{display:flex;align-items:flex-start;gap:14px;margin:2px 0 18px}
 .app-header>div:first-child{flex:1;min-width:0}
 .header-actions{display:flex;align-items:center;gap:7px;flex:0 0 auto}
 .about-pill{width:auto;min-height:44px;margin:0;padding:0 13px;border-radius:999px;background:var(--white);
   color:var(--brand);border:1px solid var(--line);box-shadow:var(--shadow-soft);font-size:13px}
 .eyebrow{color:var(--brand);font-size:12px;font-weight:700;letter-spacing:.12em;margin-bottom:2px}
-h1{font-size:26px;line-height:1.2;margin:0 0 4px;letter-spacing:-.02em}
+h1{font-size:26px;line-height:1.2;margin:0 0 4px;letter-spacing:-.02em;white-space:nowrap}
 h2{font-size:18px;line-height:1.35;margin:24px 4px 11px}
-.sub{color:var(--muted);font-size:13px;margin:0}
+.sub{color:var(--muted);font-size:13px;margin:0;white-space:nowrap}
 .card,.section-block{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
   padding:16px;margin-bottom:14px;box-shadow:var(--shadow-soft)}
 label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:13px 0 6px}
@@ -54,6 +54,8 @@ button.small{width:auto;min-height:40px;padding:7px 13px;font-size:13px;margin:0
 .icon-button svg,.tabs button svg,.quick-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabs #tabMore svg circle{fill:currentColor;stroke:none}
 .row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.money-row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,2fr);gap:8px;align-items:end}
+.money-row>*{min-width:0}
 .form-row{align-items:flex-end}
 .fsel{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
   linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 17px) 20px,calc(100% - 12px) 20px;
@@ -201,8 +203,7 @@ button.small{width:auto;min-height:40px;padding:7px 13px;font-size:13px;margin:0
 .receive-stat{display:inline-flex;align-items:baseline;justify-content:center;gap:1px;min-width:0;min-height:0;width:auto;margin:0;padding:0;
   color:var(--ink);text-align:left;background:transparent;border:0;border-radius:0;font-size:11px;font-weight:400;box-shadow:none}
 .receive-stat small{display:inline;color:var(--muted);font-size:9px;line-height:1.25;white-space:nowrap}
-.receive-stat strong{display:inline;margin:0;font-size:11px;line-height:1.25;font-variant-numeric:tabular-nums;
-  overflow-wrap:anywhere;word-break:break-all}
+.receive-stat strong{display:inline;margin:0;font-size:11px;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
 .receive-stat.clickable strong{color:var(--brand)}
 .receive-stat.clickable:active{transform:translateY(1px)}
 .receive-stat.total strong{color:var(--brand);font-size:13px}
@@ -303,7 +304,7 @@ th{color:var(--muted);font-size:11px;font-weight:700}
 tr:last-child td{border-bottom:0}
 .segmented{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin-bottom:14px;
   background:#e9e2d6;border-radius:14px}
-.segmented button{margin:0;min-height:42px;background:transparent;color:var(--muted);box-shadow:none;font-size:14px}
+.segmented button{margin:0;min-height:42px;background:transparent;color:var(--muted);box-shadow:none;font-size:14px;white-space:nowrap}
 .segmented button.on{background:var(--white);color:var(--brand);box-shadow:var(--shadow-soft)}
 .wizard-progress{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 18px}
 .wizard-step{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted)}
@@ -423,6 +424,29 @@ html.senior .sub,html.senior .hint,html.senior label,html.senior .event-meta,htm
 html.senior .detail-summary,html.senior .record-note{font-size:15px}
 html.senior button,html.senior input,html.senior select{font-size:17px}
 html.senior .card,html.senior .section-block,html.senior .detail-card{padding:18px}
+html.senior .about-pill{font-size:13px}
+html.senior .segmented button{font-size:16px}
+html.senior .tabs button{font-size:11px}
+html.senior .nav-add-circle{font-size:28px}
+html.senior .receive-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px}
+html.senior .receive-stat{justify-content:flex-start;min-height:28px;font-size:15px}
+html.senior .receive-stat small{font-size:14px}
+html.senior .receive-stat strong{font-size:16px}
+html.senior .receive-stat.total strong{font-size:18px}
+html.senior .outgoing-summary{display:block}
+html.senior .outgoing-summary .event-summary-icon{width:42px;height:42px}
+html.senior .outgoing-summary .event-summary-copy strong{font-size:28px}
+html.senior .outgoing-summary-stats{justify-content:flex-start;flex-wrap:wrap;gap:8px 14px;margin-top:10px;padding:9px}
+html.senior .outgoing-summary-stat,html.senior .outgoing-summary-stat span,html.senior .outgoing-summary-stat b{font-size:15px}
+html.system-large-text .app-header{flex-wrap:wrap}
+html.system-large-text .app-header>div:first-child{flex:1 0 100%}
+html.system-large-text .header-actions{width:100%;justify-content:flex-end}
+html.system-large-text h1{font-size:22px}
+html.system-large-text .sub{font-size:12px}
+html.system-large-text .receive-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px}
+html.system-large-text .receive-stat{justify-content:flex-start;min-height:28px}
+html.system-large-text .outgoing-summary{display:block}
+html.system-large-text .outgoing-summary-stats{justify-content:flex-start;flex-wrap:wrap;gap:8px 14px;margin-top:10px;padding:9px}
 .grp{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px;background:var(--white)}
 .grp .py{font-size:11px;color:var(--muted)}
 .grp .names{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px}
@@ -512,7 +536,7 @@ html.senior .card,html.senior .section-block,html.senior .detail-card{padding:18
   <header class="app-header">
     <div>
       <div class="eyebrow">家庭账本 · <span id="appVersion">v1.2.0</span></div>
-      <h1>家庭随礼帐簿</h1>
+      <h1>随礼帐簿</h1>
       <p class="sub">家里的人情往来，随手记清楚</p>
     </div>
     <div class="header-actions">
@@ -936,7 +960,16 @@ function applySeniorMode(enabled){
   document.documentElement.classList.toggle('senior',Boolean(enabled));
   try{ localStorage.setItem('rq_senior_mode',enabled?'1':'0'); }catch(_){}
 }
+function applySystemTextScale(){
+  let scale=1;
+  try{
+    if(window.Android&&typeof window.Android.fontScale==='function') scale=Number(window.Android.fontScale())||1;
+  }catch(_){}
+  document.documentElement.classList.toggle('system-large-text',scale>=1.15);
+  return scale;
+}
 try{ applySeniorMode(localStorage.getItem('rq_senior_mode')==='1'); }catch(_){}
+applySystemTextScale();
 
 function showDefaultPasswordReminder(){
   openSheet('建议先修改初始密码', `
@@ -1850,9 +1883,9 @@ $('btnGiveGift').onclick = ()=>{
         <div id="gList" class="ac-list"></div>
       </div>
       <div class="hint">输入后会列出已有亲友；没有这个人时可直接新建。</div>
-      <div class="row">
-        <div><label>礼金金额（元）</label><input id="gAmount" type="text" inputmode="numeric" placeholder="如 800"></div>
-        <div><label>茶钱（元，选填）</label><input id="gTea" type="text" inputmode="numeric" placeholder="如 100"></div>
+      <div class="money-row">
+        <div><label>礼金金额</label><input id="gAmount" type="text" inputmode="numeric" placeholder="如 800"></div>
+        <div><label>茶钱</label><input id="gTea" type="text" inputmode="numeric" placeholder="如 100"></div>
       </div>
       ${amountPicker('gAmount')}
       <label>日期</label><input id="gDate" type="date" value="${today}">
@@ -1937,9 +1970,9 @@ async function openGuestRegister(eid, title){
           <input id="grHid" type="hidden">
           <div id="grList" class="ac-list"></div>
         </div>
-        <div class="row">
-          <div><label>礼金（元）</label><input id="grAmount" type="text" inputmode="numeric" placeholder="如 500"></div>
-          <div><label>茶钱（元，选填）</label><input id="grTea" type="text" inputmode="numeric" placeholder="如 100"></div>
+        <div class="money-row">
+          <div><label>礼金金额</label><input id="grAmount" type="text" inputmode="numeric" placeholder="如 500"></div>
+          <div><label>茶钱</label><input id="grTea" type="text" inputmode="numeric" placeholder="如 100"></div>
         </div>
         ${amountPicker('grAmount')}
         <label>备注（选填）</label><input id="grNote" type="text">
@@ -2020,9 +2053,9 @@ async function editGift(gid){
         <option value="out" ${g.direction==='out'?'selected':''}>随礼</option>
         <option value="in" ${g.direction==='in'?'selected':''}>收礼</option>
       </select>
-      <div class="row">
-        <div><label>礼金（元）</label><input id="egAmount" type="text" inputmode="numeric" value="${g.amount}"></div>
-        <div><label>茶钱（元）</label><input id="egTea" type="text" inputmode="numeric" value="${g.tea}"></div>
+      <div class="money-row">
+        <div><label>礼金金额</label><input id="egAmount" type="text" inputmode="numeric" value="${g.amount}"></div>
+        <div><label>茶钱</label><input id="egTea" type="text" inputmode="numeric" value="${g.tea}"></div>
       </div>
       ${amountPicker('egAmount')}
       <label>日期</label><input id="egDate" type="date" value="${esc(today)}">

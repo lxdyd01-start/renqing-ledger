@@ -279,6 +279,19 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("overscroll-behavior:contain", html)
         self.assertIn("touch-action:pan-y", html)
 
+    def test_large_text_layout_does_not_double_scale_or_split_amounts(self):
+        html = (Path(db.__file__).resolve().parent / "static" / "index.html").read_text(encoding="utf-8")
+        activity = (Path(db.__file__).resolve().parent.parent / "android/app/src/main/java/com/renqing/ledger/MainActivity.kt").read_text(encoding="utf-8")
+        self.assertIn("calc(18px + env(safe-area-inset-top))", html)
+        self.assertIn("html.senior .receive-stats{display:grid;grid-template-columns:repeat(2", html)
+        self.assertIn("html.senior .outgoing-summary{display:block}", html)
+        self.assertIn("html.system-large-text .receive-stats{display:grid;grid-template-columns:repeat(2", html)
+        self.assertIn("html.system-large-text .outgoing-summary{display:block}", html)
+        self.assertIn("window.Android.fontScale", html)
+        self.assertIn(".receive-stat strong{display:inline", html)
+        self.assertIn("white-space:nowrap", html)
+        self.assertIn("fun fontScale(): Float", activity)
+
     def test_login_form_submits_from_enter_and_password_length_is_not_required(self):
         html = (Path(db.__file__).resolve().parent / "static" / "index.html").read_text(encoding="utf-8")
         self.assertIn('<form id="loginForm">', html)
@@ -337,6 +350,18 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn('data-event-range="all">全部', html)
         self.assertIn('data-event-range="year">近一年', html)
         self.assertIn('data-event-range="month">近一月', html)
+
+    def test_short_header_and_compact_money_row(self):
+        html = (Path(db.__file__).resolve().parent / "static" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("<h1>随礼帐簿</h1>", html)
+        self.assertIn("<title>家庭随礼帐簿</title>", html)
+        self.assertIn('<span class="cover-kicker"><span class="cover-seal" aria-hidden="true">礼</span>家庭随礼帐簿</span>', html)
+        self.assertIn(".sub{color:var(--muted);font-size:13px;margin:0;white-space:nowrap}", html)
+        self.assertIn("grid-template-columns:minmax(0,5fr) minmax(0,2fr)", html)
+        self.assertEqual(html.count('class="money-row"'), 3)
+        self.assertEqual(html.count("<label>礼金金额</label>"), 3)
+        self.assertEqual(html.count("<label>茶钱</label>"), 3)
+        self.assertNotIn("茶钱（元，选填）", html)
 
 
 if __name__ == "__main__":
